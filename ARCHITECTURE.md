@@ -347,22 +347,22 @@ graph TD
 
 ```mermaid
 graph TD
-    CTX[DevLensContext<br>Provider] --> INS[Inspector mode<br>click any element]
-    CTX --> TOUR[Tour mode<br>CP1 / CP2 10-step guides]
-    CTX --> BAN[DevLensBanner<br>bottom status bar]
+    CTX["DevLensContext — Provider"] --> INS["Inspector mode — click any element"]
+    CTX --> TOUR["Tour mode — CP1 and CP2 10-step guides"]
+    CTX --> BAN["DevLensBanner — bottom status bar"]
 
-    INS --> REG[registry.ts<br>35+ element definitions]
-    REG --> PANEL[InspectorPanel drawer<br>component · API · design decisions]
+    INS --> REG["registry.ts — 35+ element definitions"]
+    REG --> PANEL["InspectorPanel drawer — component, API, design decisions, file insights"]
 
-    TOUR --> TO[TourOverlay.tsx<br>spotlight + step card]
-    TOUR --> TOURS[tours.ts<br>step definitions + CSS selectors]
-    TO --> DOM[getBoundingClientRect<br>300ms poll]
+    TOUR --> TO["TourOverlay.tsx — spotlight + step card"]
+    TOUR --> TOURS["tours.ts — step definitions + CSS selectors"]
+    TO --> DOM["getBoundingClientRect — 300ms poll"]
 
-    DU[/dev-ultra<br>password-protected] --> FC[DevUltraClient<br>VS Code-like explorer]
-    FC --> FT[File tree sidebar<br>/api/dev-ultra/files]
-    FC --> ED[Editor pane<br>custom tokenizer]
-    FC --> AR[Architecture tab<br>Mermaid diagrams]
-    FC --> FI[Insights panel<br>fileInsights.ts registry<br>30+ files annotated]
+    DU["dev-ultra — password-protected"] --> FC["DevUltraClient — VS Code-like explorer"]
+    FC --> FT["File tree sidebar — api/dev-ultra/files"]
+    FC --> ED["Editor pane — custom tokenizer"]
+    FC --> AR["Architecture tab — Mermaid diagrams"]
+    FC --> FI["Insights panel — fileInsights.ts — 30+ files annotated"]
 ```
 
 ---

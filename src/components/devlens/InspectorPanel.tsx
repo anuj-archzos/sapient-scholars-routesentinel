@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useDevLens } from '@/lib/devlens/context';
 import { getEntry } from '@/lib/devlens/registry';
+import { getFileInsight } from '@/lib/devlens/fileInsights';
 import type { ApiEndpoint } from '@/lib/devlens/types';
 
 function MethodBadge({ method }: { method: string }) {
@@ -44,9 +45,17 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+const CP_COLORS: Record<string, { bg: string; color: string; label: string }> = {
+  cp1:  { bg: '#D1FAE5', color: '#065F46', label: 'CP1' },
+  cp2:  { bg: '#DBEAFE', color: '#1E40AF', label: 'CP2' },
+  both: { bg: '#EDE9FE', color: '#5B21B6', label: 'CP1+2' },
+  infra:{ bg: '#FEF3C7', color: '#92400E', label: 'INFRA' },
+};
+
 export default function InspectorPanel() {
   const { activeEntry, setActiveEntry, enabled } = useDevLens();
   const entry = activeEntry ? getEntry(activeEntry) : null;
+  const fileInsight = entry ? getFileInsight(entry.componentFile) : null;
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -248,7 +257,7 @@ export default function InspectorPanel() {
             }}>
               <code style={{ color: '#9CDCFE', fontSize: '0.78rem' }}>{entry.componentFile}</code>
               <a
-                href={`/dev-ultra?file=${encodeURIComponent(entry.componentFile)}`}
+                href={`/dev-ultra`}
                 style={{
                   background: 'var(--qp-green, #5E7D5A)',
                   color: '#fff',
@@ -266,6 +275,76 @@ export default function InspectorPanel() {
               </a>
             </div>
           </Section>
+
+          {fileInsight && (() => {
+            const cp = CP_COLORS[fileInsight.checkpoint] ?? CP_COLORS.infra;
+            return (
+              <>
+                <div style={{ borderTop: '2px solid var(--qp-beige, #E8DDD0)', margin: '1rem 0', paddingTop: '1rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '1rem' }}>
+                    <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--qp-green, #5E7D5A)' }}>
+                      File Insights
+                    </div>
+                    <span style={{ display: 'inline-block', background: cp.bg, color: cp.color, fontSize: '0.65rem', fontWeight: 700, padding: '1px 7px', borderRadius: 4, letterSpacing: '0.06em' }}>
+                      {cp.label}
+                    </span>
+                    {fileInsight.lines && (
+                      <span style={{ fontSize: '0.68rem', color: '#888', marginLeft: 'auto' }}>~{fileInsight.lines} lines</span>
+                    )}
+                  </div>
+                </div>
+
+                <Section title="File Purpose">
+                  <p style={{ margin: 0, color: '#444', fontSize: '0.82rem' }}>{fileInsight.purpose}</p>
+                </Section>
+
+                <Section title="Tech &amp; Patterns">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                    {fileInsight.tech.map(t => (
+                      <span key={t} style={{
+                        background: '#F3F4F6', color: '#1F2937', borderRadius: 4,
+                        padding: '2px 7px', fontSize: '0.72rem', fontFamily: 'monospace',
+                        border: '1px solid #E5E7EB',
+                      }}>{t}</span>
+                    ))}
+                  </div>
+                </Section>
+
+                {fileInsight.apis && fileInsight.apis.length > 0 && (
+                  <Section title="Routes Used">
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {fileInsight.apis.map(a => (
+                        <code key={a} style={{
+                          display: 'block', background: '#F0FDF4', color: '#14532D',
+                          border: '1px solid #BBF7D0', borderRadius: 4, padding: '2px 8px',
+                          fontSize: '0.74rem',
+                        }}>{a}</code>
+                      ))}
+                    </div>
+                  </Section>
+                )}
+
+                {fileInsight.decisions && fileInsight.decisions.length > 0 && (
+                  <Section title="Design Decisions">
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {fileInsight.decisions.map((d, i) => (
+                        <div key={i} style={{
+                          borderLeft: '3px solid var(--qp-green-dark, #3F5A40)',
+                          paddingLeft: 10, fontSize: '0.78rem', color: '#444', lineHeight: 1.5,
+                        }}>{d}</div>
+                      ))}
+                    </div>
+                  </Section>
+                )}
+
+                <Section title="Built By">
+                  <div style={{ fontSize: '0.82rem', color: '#3F5A40', fontWeight: 600 }}>
+                    {fileInsight.contributor}
+                  </div>
+                </Section>
+              </>
+            );
+          })()}
 
         </div>
 
