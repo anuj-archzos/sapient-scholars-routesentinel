@@ -12,6 +12,7 @@ import RecentActivity from './RecentActivity';
 import SearchFilterBar from './SearchFilterBar';
 import AnalyticsPanel from './AnalyticsPanel';
 import NotificationBell from './NotificationBell';
+import LogoutButton from './LogoutButton';
 import StockroomSection from './inventory/StockroomSection';
 
 type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking' | 'stockroom';
@@ -77,7 +78,10 @@ export default function Dashboard() {
               <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', letterSpacing: 1, marginTop: 1 }}>THE SCHRUTE LOGISTICS · Bears. Beets. Deliveries.</span>
             </div>
           </div>
-          <NotificationBell />
+          <div className="flex items-center gap-2 ml-auto">
+            <NotificationBell />
+            <LogoutButton />
+          </div>
           <div className="hidden md:flex items-center gap-1">
             {NAV.map(n => (
               <button

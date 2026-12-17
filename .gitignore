@@ -49,3 +49,6 @@ data/*.db-wal
 # gh local auth (never commit)
 .gh-credentials
 .config/gh/
+
+# demo credentials (never commit)
+LOCAL_DEMO_CREDENTIALS.txt

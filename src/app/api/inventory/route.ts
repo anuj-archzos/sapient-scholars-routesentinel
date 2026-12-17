@@ -1,6 +1,8 @@
 export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
+import { getSession } from '@/lib/auth';
+import { can } from '@/lib/permissions';
 import type { InventoryProduct, InventoryProductWithForecast } from '@/types/inventory';
 
 function computeForecast(product: InventoryProduct, consumed30d: number): InventoryProductWithForecast {
@@ -26,6 +28,9 @@ function computeForecast(product: InventoryProduct, consumed30d: number): Invent
 
 export async function GET() {
   try {
+    const session = await getSession();
+    if (!session) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    if (!can(session.role, 'view_inventory')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     const db = await getDb();
     const cutoff = new Date(Date.now() - 30 * 86400000).toISOString();
 

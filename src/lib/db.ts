@@ -476,6 +476,7 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
       [pid, mtype, qty, reftype, notes, ts.toISOString()]
     );
   }
+  } // end inventory seed block
 }
 
 // ── SINGLETON ─────────────────────────────────────────────────────────────────
