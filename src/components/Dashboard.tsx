@@ -255,7 +255,7 @@ function ReceptionSection({ stats, loading, onNavigate }: { stats: DashboardStat
   return (
     <div>
       <div className="qp-card overflow-hidden mb-6">
-        <img src="/assets/backgrounds/branch-exterior-hero.svg" alt="Quillmont Scranton Branch" className="scene-hero" style={{ height: 260 }} />
+        <img src="/assets/backgrounds/branch-exterior-hero.svg" alt="Quillmont Scranton Branch" className="scene-hero" style={{ maxHeight: 260, width: '100%', objectFit: 'cover' }} />
         <div className="p-6">
           <h1 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 26, color: 'var(--qp-green-dark)', marginBottom: 4 }}>
             Welcome to Quillmont Paper Co.

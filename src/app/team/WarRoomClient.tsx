@@ -435,7 +435,7 @@ export default function WarRoomClient({ initialEvents, dataSource, fetchedAt }: 
         {/* 2×2 Desk Grid */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
           gap: '1rem',
           marginTop: '1rem',
         }}>

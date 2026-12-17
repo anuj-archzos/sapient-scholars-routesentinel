@@ -21,6 +21,7 @@ export default function ForecastRow({ item: f }: Props) {
 
   return (
     <div style={{
+      minWidth: 540,
       display: 'grid',
       gridTemplateColumns: '1fr 80px 80px 90px 80px 1fr',
       gap: '0.75rem',

@@ -22,7 +22,7 @@ export default function ShipmentTable({ shipments, onSelect, onStatusUpdate }: P
     );
   }
   return (
-    <div className="qp-card" style={{ overflow: 'hidden' }}>
+    <div className="qp-card" style={{ overflow: 'auto' }}>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
           <thead>

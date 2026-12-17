@@ -115,7 +115,7 @@ export default function StockroomSection() {
       )}
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: '1rem', borderBottom: '2px solid var(--qp-beige)', paddingBottom: 0 }}>
+      <div style={{ display: 'flex', gap: 4, marginBottom: '1rem', borderBottom: '2px solid var(--qp-beige)', paddingBottom: 0, overflowX: 'auto', flexWrap: 'nowrap' as const }}>
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             style={{
@@ -179,8 +179,8 @@ export default function StockroomSection() {
       )}
 
       {!loading && tab === 'forecast' && (
-        <div className="qp-card" style={{ overflow: 'hidden' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px 80px 90px 80px 1fr', gap: '0.75rem', padding: '0.6rem 1rem', background: 'var(--qp-green-wash)', fontSize: 11, fontWeight: 700, color: 'var(--qp-green-dark)', textTransform: 'uppercase' }}>
+        <div className="qp-card" style={{ overflow: 'auto' }}>
+          <div style={{ minWidth: 540, display: 'grid', gridTemplateColumns: '1fr 80px 80px 90px 80px 1fr', gap: '0.75rem', padding: '0.6rem 1rem', background: 'var(--qp-green-wash)', fontSize: 11, fontWeight: 700, color: 'var(--qp-green-dark)', textTransform: 'uppercase' }}>
             <span>Product</span><span style={{ textAlign: 'center' }}>Risk</span>
             <span style={{ textAlign: 'right' }}>Stock</span><span style={{ textAlign: 'right' }}>Rate</span>
             <span style={{ textAlign: 'right' }}>Days</span><span>Forecast</span>
@@ -266,15 +266,15 @@ export default function StockroomSection() {
       )}
 
       {!loading && tab === 'movements' && (
-        <div className="qp-card" style={{ overflow: 'hidden' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px 70px 1fr 140px', gap: '0.5rem', padding: '0.6rem 1rem', background: 'var(--qp-green-wash)', fontSize: 11, fontWeight: 700, color: 'var(--qp-green-dark)', textTransform: 'uppercase' }}>
+        <div className="qp-card" style={{ overflow: 'auto' }}>
+          <div style={{ minWidth: 480, display: 'grid', gridTemplateColumns: '1fr 100px 70px 1fr 140px', gap: '0.5rem', padding: '0.6rem 1rem', background: 'var(--qp-green-wash)', fontSize: 11, fontWeight: 700, color: 'var(--qp-green-dark)', textTransform: 'uppercase' }}>
             <span>Product</span><span>Type</span><span style={{ textAlign: 'right' }}>Qty</span><span>Notes</span><span style={{ textAlign: 'right' }}>Time</span>
           </div>
           {movements.length === 0 && (
             <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--qp-charcoal-2)' }}>No movements recorded yet.</div>
           )}
           {movements.map(m => (
-            <div key={m.id} style={{ display: 'grid', gridTemplateColumns: '1fr 100px 70px 1fr 140px', gap: '0.5rem', padding: '0.6rem 1rem', borderBottom: '1px solid var(--qp-beige)', alignItems: 'center' }}>
+            <div key={m.id} style={{ minWidth: 480, display: 'grid', gridTemplateColumns: '1fr 100px 70px 1fr 140px', gap: '0.5rem', padding: '0.6rem 1rem', borderBottom: '1px solid var(--qp-beige)', alignItems: 'center' }}>
               <div>
                 <div style={{ fontSize: 13, color: 'var(--qp-charcoal)' }}>{(m as unknown as { product_name?: string }).product_name ?? m.product_id}</div>
                 <div style={{ fontSize: 11, color: 'var(--qp-charcoal-2)' }}>{(m as unknown as { sku?: string }).sku ?? ''}</div>

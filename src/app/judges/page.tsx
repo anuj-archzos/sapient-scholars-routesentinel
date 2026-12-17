@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 const S = {
   page: { minHeight: '100vh', background: '#FAFAF8', fontFamily: 'var(--qp-font-body, system-ui, sans-serif)' } as React.CSSProperties,
-  topBar: { background: '#3F5A40', color: '#fff', padding: '14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky' as const, top: 0, zIndex: 50 },
+  topBar: { background: '#3F5A40', color: '#fff', padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' as const, gap: '8px', position: 'sticky' as const, top: 0, zIndex: 50 },
   badge: { background: '#7FC87A', color: '#1A2B1A', fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 4, letterSpacing: '0.08em' } as React.CSSProperties,
   container: { maxWidth: 860, margin: '0 auto', padding: '40px 24px 80px' } as React.CSSProperties,
   h1: { fontSize: 28, fontWeight: 800, color: '#1A2B1A', marginBottom: 6 } as React.CSSProperties,
@@ -84,7 +84,7 @@ export default function JudgesPage() {
       <div style={S.topBar}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={S.badge}>JUDGES GUIDE</span>
-          <span style={{ fontSize: 14, fontWeight: 600 }}>THE SCHRUTE LOGISTICS · SAPIENT SCHOLARS · TEAM 11</span>
+          <span style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const, maxWidth: '60vw' }}>THE SCHRUTE LOGISTICS · TEAM 11</span>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
           <Link href="/" style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, textDecoration: 'none' }}>Dashboard →</Link>
