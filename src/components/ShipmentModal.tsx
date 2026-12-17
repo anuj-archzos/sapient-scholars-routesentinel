@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { ShipmentStatus } from '@/types';
 import StatusBadge from './StatusBadge';
+import ShipmentTimeline from './ShipmentTimeline';
 
 interface Props {
   shipmentId: string;
@@ -149,14 +150,7 @@ export default function ShipmentModal({ shipmentId, onClose, onStatusUpdate }: P
         {Array.isArray(shipment?.history) && (shipment.history as unknown[]).length > 0 && (
           <div style={{ padding: '16px 20px' }}>
             <h3 style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--qp-charcoal-2)', letterSpacing: 1, marginBottom: 10 }}>Tracking History</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {(shipment.history as Array<{ id: number; status: ShipmentStatus; notes: string | null; created_at: string }>).map((h) => (
-                <div key={h.id} style={{ display: 'flex', gap: 10, fontSize: 13, alignItems: 'flex-start' }}>
-                  <div style={{ color: 'var(--qp-charcoal-2)', fontSize: 11, width: 130, flexShrink: 0, paddingTop: 1 }}>{new Date(h.created_at).toLocaleString()}</div>
-                  <div><StatusBadge status={h.status} />{h.notes && <span style={{ marginLeft: 8, color: 'var(--qp-charcoal-2)', fontSize: 12 }}>{h.notes}</span>}</div>
-                </div>
-              ))}
-            </div>
+            <ShipmentTimeline history={shipment.history as any} currentStatus={shipment.status as ShipmentStatus} />
           </div>
         )}
       </div>
