@@ -12,8 +12,9 @@ import RecentActivity from './RecentActivity';
 import SearchFilterBar from './SearchFilterBar';
 import AnalyticsPanel from './AnalyticsPanel';
 import NotificationBell from './NotificationBell';
+import StockroomSection from './inventory/StockroomSection';
 
-type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking';
+type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking' | 'stockroom';
 
 const NAV: { id: Section; label: string; icon: string; desc: string }[] = [
   { id: 'reception', label: 'Reception', icon: '/assets/icons/reception.svg', desc: 'Home & daily overview' },
@@ -21,6 +22,7 @@ const NAV: { id: Section; label: string; icon: string; desc: string }[] = [
   { id: 'manager', label: "Manager's Office", icon: '/assets/icons/manager-office.svg', desc: 'Operations report' },
   { id: 'conference', label: 'Conference Room', icon: '/assets/icons/conference-room.svg', desc: 'Analytics' },
   { id: 'warehouse', label: 'Warehouse', icon: '/assets/icons/warehouse.svg', desc: 'Inventory & stock' },
+  { id: 'stockroom', label: 'Stockroom', icon: '/assets/icons/warehouse.svg', desc: 'Inventory Predictor' },
   { id: 'dispatch', label: 'Dispatch', icon: '/assets/icons/dispatch.svg', desc: 'Shipment operations' },
   { id: 'tracking', label: 'Live Tracking', icon: '/assets/icons/map-pin.svg', desc: 'Map & vehicles' },
 ];
@@ -132,6 +134,7 @@ export default function Dashboard() {
           />
         )}
         {section === 'tracking' && <LiveMap shipments={shipments} vehicles={vehicles} onSelectShipment={setSelectedShipment} />}
+        {section === 'stockroom' && <StockroomSection />}
       </main>
 
       {selectedShipment && (
