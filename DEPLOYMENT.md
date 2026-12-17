@@ -1,4 +1,4 @@
-# DEPLOYMENT — The Schrute Logistics / RouteSentinel
+# DEPLOYMENT — The Schrute Logistics
 
 ## Branch Strategy
 
@@ -60,18 +60,40 @@ For separate staging and production databases, create two Neon projects and assi
 ## Environment Variables
 
 ### .env.local (local development — never commit)
+
+See `.env.example` for the full list of supported variables. At minimum for local dev:
+
 ```
 DATABASE_URL=./data/routesentinel.db
-NEXT_PUBLIC_APP_NAME=RouteSentinel
+NEXT_PUBLIC_APP_NAME=TheSchruteLogistics
 NEXT_PUBLIC_TEAM_NUMBER=11
+AUTH_SECRET=<generate with openssl rand -hex 32>
 ```
 
+For the Dev-Ultra developer workspace, also set `DEV_ULTRA_PASSWORD` to any secret string.
+If unset, the `/dev-ultra` page returns 403.
+
 ### Vercel (set via dashboard or CLI)
+
 ```
-DATABASE_URL=postgresql://user:password@ep-xxx.neon.tech/neondb?sslmode=require
-NEXT_PUBLIC_APP_NAME=RouteSentinel
+DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
+NEXT_PUBLIC_APP_NAME=TheSchruteLogistics
 NEXT_PUBLIC_TEAM_NUMBER=11
+AUTH_SECRET=<strong random secret — never reuse dev value>
+DEV_ULTRA_PASSWORD=<secret string of your choice>
 ```
+
+> **AUTH_SECRET** is required. Without it, session signing falls back to a hardcoded dev default.
+> Always set a unique, random value in production.
+
+### Demo Account Seeding
+
+Six demo accounts are auto-seeded with pre-computed bcrypt hashes:
+- **Local SQLite**: seeded on first `npm run dev` inside `initSqliteSchema`
+- **Neon (Vercel)**: seeded on first request inside `initNeonSchema`
+
+No manual steps required. The seeder is idempotent — it checks `COUNT(*) FROM users`
+before inserting. See `LOCAL_DEMO_CREDENTIALS.txt` (gitignored) for account details.
 
 ---
 
