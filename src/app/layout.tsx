@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import DevLensWrapper from '@/components/devlens/DevLensWrapper';
+import InspectorPanel from '@/components/devlens/InspectorPanel';
+import DevLensBanner from '@/components/devlens/DevLensBanner';
 
 export const metadata: Metadata = {
   title: 'The Schrute Logistics — Quillmont Paper Co.',
@@ -21,7 +24,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <DevLensWrapper>
+          {children}
+          <InspectorPanel />
+          <DevLensBanner />
+        </DevLensWrapper>
+      </body>
     </html>
   );
 }

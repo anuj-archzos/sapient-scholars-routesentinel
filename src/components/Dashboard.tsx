@@ -14,18 +14,19 @@ import AnalyticsPanel from './AnalyticsPanel';
 import NotificationBell from './NotificationBell';
 import LogoutButton from './LogoutButton';
 import StockroomSection from './inventory/StockroomSection';
+import Link from 'next/link';
 
 type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking' | 'stockroom';
 
-const NAV: { id: Section; label: string; icon: string; desc: string }[] = [
-  { id: 'reception', label: 'Reception', icon: '/assets/icons/reception.svg', desc: 'Home & daily overview' },
-  { id: 'bullpen', label: 'Bullpen', icon: '/assets/icons/bullpen.svg', desc: 'Team workspace' },
-  { id: 'manager', label: "Manager's Office", icon: '/assets/icons/manager-office.svg', desc: 'Operations report' },
-  { id: 'conference', label: 'Conference Room', icon: '/assets/icons/conference-room.svg', desc: 'Analytics' },
-  { id: 'warehouse', label: 'Warehouse', icon: '/assets/icons/warehouse.svg', desc: 'Inventory & stock' },
-  { id: 'stockroom', label: 'Stockroom', icon: '/assets/icons/warehouse.svg', desc: 'Inventory Predictor' },
-  { id: 'dispatch', label: 'Dispatch', icon: '/assets/icons/dispatch.svg', desc: 'Shipment operations' },
-  { id: 'tracking', label: 'Live Tracking', icon: '/assets/icons/map-pin.svg', desc: 'Map & vehicles' },
+const NAV: { id: Section; label: string; icon: string; desc: string; emoji: string }[] = [
+  { id: 'reception', label: 'Reception', icon: '/assets/icons/reception.svg', desc: 'Home & daily overview', emoji: '🏠' },
+  { id: 'bullpen', label: 'Bullpen', icon: '/assets/icons/bullpen.svg', desc: 'Team workspace', emoji: '🗂️' },
+  { id: 'manager', label: "Manager's Office", icon: '/assets/icons/manager-office.svg', desc: 'Operations report', emoji: '📋' },
+  { id: 'conference', label: 'Conference Room', icon: '/assets/icons/conference-room.svg', desc: 'Analytics', emoji: '📊' },
+  { id: 'warehouse', label: 'Warehouse', icon: '/assets/icons/warehouse.svg', desc: 'Inventory & stock', emoji: '🏭' },
+  { id: 'stockroom', label: 'Stockroom', icon: '/assets/icons/warehouse.svg', desc: 'Inventory Predictor', emoji: '📦' },
+  { id: 'dispatch', label: 'Dispatch', icon: '/assets/icons/dispatch.svg', desc: 'Shipment operations', emoji: '🚚' },
+  { id: 'tracking', label: 'Live Tracking', icon: '/assets/icons/map-pin.svg', desc: 'Map & vehicles', emoji: '📍' },
 ];
 
 export default function Dashboard() {
@@ -69,52 +70,100 @@ export default function Dashboard() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--qp-paper)' }}>
-      {/* Top bar */}
-      <header style={{ backgroundColor: 'var(--qp-green-dark)', color: 'white', borderBottom: '2px solid var(--qp-green)' }}>
-        <div className="max-w-screen-xl mx-auto flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <img src="/assets/branding/quillmont-logo-horizontal-dark.svg" alt="Quillmont Paper Co." style={{ height: 30 }} />
-              <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', letterSpacing: 1, marginTop: 1 }}>THE SCHRUTE LOGISTICS · Bears. Beets. Deliveries.</span>
-            </div>
+      {/* Header — two rows: brand bar + nav tab bar */}
+      <header style={{ backgroundColor: 'var(--qp-green-dark)', color: 'white', position: 'sticky', top: 0, zIndex: 50 }}>
+        {/* Row 1: Brand + utility actions */}
+        <div className="max-w-screen-xl mx-auto flex items-center px-4 py-2.5 gap-3">
+          <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+            <img src="/assets/branding/quillmont-logo-horizontal-dark.svg" alt="Quillmont Paper Co." style={{ height: 26 }} />
+            <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.08em', marginTop: 1 }}>
+              THE SCHRUTE LOGISTICS · Bears. Beets. Deliveries.
+            </span>
           </div>
-          <div className="flex items-center gap-2 ml-auto">
+          {/* Utility links — desktop */}
+          <div className="hidden md:flex items-center gap-1">
+            <Link href="/team" style={{
+              display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 6,
+              fontSize: 12, color: 'rgba(255,255,255,0.8)', textDecoration: 'none', fontWeight: 500,
+              background: 'rgba(255,255,255,0.08)',
+              transition: 'background 0.15s',
+            }}>
+              <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              War Room
+            </Link>
+            <Link href="/about" style={{
+              display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 6,
+              fontSize: 12, color: 'rgba(255,255,255,0.8)', textDecoration: 'none', fontWeight: 500,
+              background: 'rgba(255,255,255,0.08)',
+            }}>
+              <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              About
+            </Link>
+            <Link href="/settings" style={{
+              display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 6,
+              fontSize: 12, color: 'rgba(255,255,255,0.8)', textDecoration: 'none', fontWeight: 500,
+              background: 'rgba(255,255,255,0.08)',
+            }}>
+              <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Settings
+            </Link>
+          </div>
+          <div className="flex items-center gap-1.5">
             <NotificationBell />
             <LogoutButton />
           </div>
-          <div className="hidden md:flex items-center gap-1">
+          {/* Mobile hamburger */}
+          <button className="md:hidden text-white p-1" onClick={() => setMobileNavOpen(o => !o)}>
+            <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"><line x1="2" y1="5" x2="18" y2="5"/><line x1="2" y1="10" x2="18" y2="10"/><line x1="2" y1="15" x2="18" y2="15"/></svg>
+          </button>
+        </div>
+
+        {/* Row 2: Section tab bar — desktop */}
+        <div className="hidden md:block" style={{ borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          <div className="max-w-screen-xl mx-auto flex items-center px-4 gap-0.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
             {NAV.map(n => (
               <button
                 key={n.id}
                 onClick={() => setSection(n.id)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded text-sm transition-all"
                 style={{
-                  backgroundColor: section === n.id ? 'var(--qp-green)' : 'transparent',
-                  color: 'white',
-                  fontWeight: section === n.id ? 600 : 400,
+                  display: 'flex', alignItems: 'center', gap: 6,
+                  padding: '7px 14px',
+                  fontSize: 12.5, fontWeight: section === n.id ? 700 : 400,
+                  color: section === n.id ? 'white' : 'rgba(255,255,255,0.65)',
+                  background: 'transparent',
+                  border: 'none',
+                  borderBottom: section === n.id ? '2px solid #7FC87A' : '2px solid transparent',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s',
+                  whiteSpace: 'nowrap',
+                  borderRadius: 0,
                 }}
               >
-                <img src={n.icon} alt="" style={{ width: 16, height: 16, filter: 'invert(1)', opacity: 0.9 }} />
+                <span style={{ fontSize: 14 }}>{n.emoji}</span>
                 {n.label}
               </button>
             ))}
           </div>
-          {/* Mobile hamburger */}
-          <button className="md:hidden text-white px-2" onClick={() => setMobileNavOpen(o => !o)}>
-            <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2"><line x1="2" y1="6" x2="20" y2="6"/><line x1="2" y1="12" x2="20" y2="12"/><line x1="2" y1="18" x2="20" y2="18"/></svg>
-          </button>
         </div>
-        {/* Mobile nav */}
+
+        {/* Mobile nav dropdown */}
         {mobileNavOpen && (
-          <div className="md:hidden border-t" style={{ borderColor: 'var(--qp-green)', backgroundColor: 'var(--qp-green-dark)' }}>
+          <div className="md:hidden" style={{ borderTop: '1px solid rgba(255,255,255,0.1)', backgroundColor: '#1A2B1A' }}>
             {NAV.map(n => (
               <button key={n.id} onClick={() => { setSection(n.id); setMobileNavOpen(false); }}
-                className="flex items-center gap-2 w-full px-4 py-3 text-sm text-white border-b"
-                style={{ borderColor: 'rgba(255,255,255,0.1)', backgroundColor: section === n.id ? 'var(--qp-green)' : 'transparent' }}>
-                <img src={n.icon} alt="" style={{ width: 18, height: 18, filter: 'invert(1)' }} />
-                <div className="text-left"><div className="font-medium">{n.label}</div><div style={{ opacity: 0.7, fontSize: 11 }}>{n.desc}</div></div>
+                className="flex items-center gap-3 w-full px-4 py-3 text-sm text-white"
+                style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', backgroundColor: section === n.id ? 'rgba(127,200,122,0.15)' : 'transparent' }}>
+                <span style={{ fontSize: 18 }}>{n.emoji}</span>
+                <div className="text-left">
+                  <div style={{ fontWeight: section === n.id ? 700 : 500 }}>{n.label}</div>
+                  <div style={{ opacity: 0.6, fontSize: 11 }}>{n.desc}</div>
+                </div>
               </button>
             ))}
+            <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', padding: '0.5rem' }}>
+              <Link href="/team" style={{ display: 'block', padding: '10px 12px', color: 'rgba(255,255,255,0.8)', textDecoration: 'none', fontSize: 13 }} onClick={() => setMobileNavOpen(false)}>War Room →</Link>
+              <Link href="/settings" style={{ display: 'block', padding: '10px 12px', color: 'rgba(255,255,255,0.8)', textDecoration: 'none', fontSize: 13 }} onClick={() => setMobileNavOpen(false)}>Settings →</Link>
+            </div>
           </div>
         )}
       </header>
