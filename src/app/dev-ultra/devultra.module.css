@@ -1,12 +1,100 @@
-/* Dev-Ultra editor pane — VS Code Dark+ vibes */
+/* Dev-Ultra editor pane — theme-aware */
 
+/* ── CSS theme tokens ───────────────────────── */
 .shell {
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background: #1e1e1e;
   font-family: 'Courier New', Courier, monospace;
+
+  /* dark (default) */
+  --du-bg:          #1e1e1e;
+  --du-topbar:      #323233;
+  --du-sidebar:     #252526;
+  --du-border:      #3c3c3c;
+  --du-border2:     #252526;
+  --du-text:        #d4d4d4;
+  --du-text-dim:    #858585;
+  --du-text-muted:  #585858;
+  --du-active:      #094771;
+  --du-hover:       #2a2d2e;
+  --du-tab-active:  #1e1e1e;
+  --du-accent:      #4ec94e;
+  --du-accent2:     #4ec9b0;
+  --du-line-num:    #858585;
+  --du-code:        #d4d4d4;
+  --du-status-bg:   #007acc;
+  --du-status-txt:  #ffffff;
+  --du-dir-color:   #e8c39e;
+  --du-str:         #ce9178;
+  --du-kw:          #569cd6;
+  --du-comment:     #6a9955;
+  --du-num:         #b5cea8;
+  --du-type:        #4ec9b0;
+  --du-builtin:     #dcdcaa;
+  --du-title:       #cccccc;
+  background: var(--du-bg);
+}
+
+/* light theme */
+.shell[data-theme="light"] {
+  --du-bg:          #ffffff;
+  --du-topbar:      #f3f3f3;
+  --du-sidebar:     #f8f8f8;
+  --du-border:      #e0e0e0;
+  --du-border2:     #d4d4d4;
+  --du-text:        #333333;
+  --du-text-dim:    #666666;
+  --du-text-muted:  #aaaaaa;
+  --du-active:      #ddeeff;
+  --du-hover:       #f0f0f0;
+  --du-tab-active:  #ffffff;
+  --du-accent:      #267226;
+  --du-accent2:     #0097a7;
+  --du-line-num:    #aaaaaa;
+  --du-code:        #333333;
+  --du-status-bg:   #0066b8;
+  --du-status-txt:  #ffffff;
+  --du-dir-color:   #795e26;
+  --du-str:         #a31515;
+  --du-kw:          #0000ff;
+  --du-comment:     #008000;
+  --du-num:         #098658;
+  --du-type:        #267f99;
+  --du-builtin:     #795e26;
+  --du-title:       #333333;
+  background: var(--du-bg);
+}
+
+/* Quillmont green theme */
+.shell[data-theme="quill"] {
+  --du-bg:          #F0F5F0;
+  --du-topbar:      #3F5A40;
+  --du-sidebar:     #E8F0E8;
+  --du-border:      #C8D8C8;
+  --du-border2:     #B8CCB8;
+  --du-text:        #1A2B1A;
+  --du-text-dim:    #4A5A4A;
+  --du-text-muted:  #8A9A8A;
+  --du-active:      #C0D8C0;
+  --du-hover:       #D8EAD8;
+  --du-tab-active:  #F0F5F0;
+  --du-accent:      #7FC87A;
+  --du-accent2:     #5E9960;
+  --du-line-num:    #8A9A8A;
+  --du-code:        #1A2B1A;
+  --du-status-bg:   #2E4A2E;
+  --du-status-txt:  #d4f4d4;
+  --du-dir-color:   #5A4A1A;
+  --du-str:         #8B1A1A;
+  --du-kw:          #1A3A6A;
+  --du-comment:     #3A6A3A;
+  --du-num:         #2A5A2A;
+  --du-type:        #1A5A5A;
+  --du-builtin:     #6A4A1A;
+  --du-title:       #1A2B1A;
+  background: var(--du-bg);
 }
 
 /* ── Top bar ─────────────────────────────────── */
@@ -14,8 +102,8 @@
   display: flex;
   align-items: center;
   gap: 0;
-  background: #323233;
-  border-bottom: 1px solid #252526;
+  background: var(--du-topbar);
+  border-bottom: 1px solid var(--du-border2);
   flex-shrink: 0;
   height: 36px;
   padding: 0;
@@ -24,10 +112,10 @@
 .topBarTitle {
   font-size: 0.65rem;
   letter-spacing: 0.25em;
-  color: #4ec94e;
+  color: var(--du-accent);
   font-weight: 700;
   padding: 0 1rem;
-  border-right: 1px solid #3c3c3c;
+  border-right: 1px solid var(--du-border);
   height: 100%;
   display: flex;
   align-items: center;
@@ -46,10 +134,10 @@
 .tab {
   padding: 0 1rem;
   font-size: 0.75rem;
-  color: #969696;
+  color: var(--du-text-dim);
   border: none;
   background: transparent;
-  border-right: 1px solid #252526;
+  border-right: 1px solid var(--du-border2);
   cursor: pointer;
   height: 100%;
   display: flex;
@@ -60,14 +148,14 @@
 }
 
 .tab:hover {
-  color: #cccccc;
-  background: #2a2d2e;
+  color: var(--du-text);
+  background: var(--du-hover);
 }
 
 .tabActive {
-  color: #ffffff;
-  background: #1e1e1e;
-  border-top: 1px solid #0078d4;
+  color: var(--du-title);
+  background: var(--du-tab-active);
+  border-top: 2px solid var(--du-accent);
   position: relative;
 }
 
@@ -81,6 +169,42 @@
   opacity: 1;
 }
 
+/* ── Theme picker ─────────────────────────────── */
+.themePicker {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 0.5rem;
+  border-right: 1px solid var(--du-border);
+  height: 100%;
+}
+
+.themeBtn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--du-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--du-text-dim);
+  font-size: 0.7rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.1s, border-color 0.1s;
+}
+
+.themeBtn:hover {
+  color: var(--du-text);
+  border-color: var(--du-accent);
+}
+
+.themeBtnActive {
+  color: var(--du-accent);
+  border-color: var(--du-accent);
+  background: var(--du-hover);
+}
+
 /* ── Body ─────────────────────────────────── */
 .body {
   display: flex;
@@ -92,8 +216,8 @@
 .sidebar {
   width: 250px;
   flex-shrink: 0;
-  background: #252526;
-  border-right: 1px solid #3c3c3c;
+  background: var(--du-sidebar);
+  border-right: 1px solid var(--du-border);
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -101,10 +225,10 @@
 .sidebarHeader {
   font-size: 0.65rem;
   letter-spacing: 0.1em;
-  color: #bbbbbb;
+  color: var(--du-text);
   font-weight: 700;
   padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid #3c3c3c;
+  border-bottom: 1px solid var(--du-border);
   user-select: none;
   text-transform: uppercase;
 }
@@ -115,7 +239,7 @@
   gap: 0.3rem;
   padding: 0.2rem 0;
   font-size: 0.8rem;
-  color: #cccccc;
+  color: var(--du-text);
   cursor: pointer;
   border: none;
   background: transparent;
@@ -129,21 +253,21 @@
 }
 
 .treeItem:hover {
-  background: #2a2d2e;
-  color: #ffffff;
+  background: var(--du-hover);
+  color: var(--du-title);
 }
 
 .treeItemActive {
-  background: #094771;
-  color: #ffffff;
+  background: var(--du-active);
+  color: var(--du-title);
 }
 
 .treeItemActive:hover {
-  background: #094771;
+  background: var(--du-active);
 }
 
 .treeItemDir {
-  color: #e8c39e;
+  color: var(--du-dir-color);
 }
 
 .treeIcon {
@@ -156,8 +280,9 @@
   left: 100%;
   top: 50%;
   transform: translateY(-50%);
-  background: #3c3c3c;
-  color: #cccccc;
+  background: var(--du-sidebar);
+  border: 1px solid var(--du-border);
+  color: var(--du-text);
   font-size: 0.7rem;
   padding: 0.25rem 0.5rem;
   border-radius: 3px;
@@ -178,7 +303,7 @@
 .editor {
   flex: 1;
   overflow: auto;
-  background: #1e1e1e;
+  background: var(--du-bg);
   position: relative;
 }
 
@@ -187,7 +312,7 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #3c3c3c;
+  color: var(--du-border);
   font-size: 0.85rem;
   flex-direction: column;
   gap: 0.5rem;
@@ -206,14 +331,14 @@
 
 .lineNumbers {
   flex-shrink: 0;
-  background: #1e1e1e;
-  color: #858585;
+  background: var(--du-bg);
+  color: var(--du-line-num);
   font-size: 0.8rem;
   line-height: 1.6;
   padding: 1rem 0.75rem 1rem 1rem;
   text-align: right;
   user-select: none;
-  border-right: 1px solid #2d2d2d;
+  border-right: 1px solid var(--du-border);
   min-width: 3rem;
 }
 
@@ -221,7 +346,7 @@
   flex: 1;
   font-size: 0.8rem;
   line-height: 1.6;
-  color: #d4d4d4;
+  color: var(--du-code);
   padding: 1rem 1.5rem;
   margin: 0;
   white-space: pre;
@@ -230,22 +355,22 @@
 }
 
 /* ── Syntax token colors ─────────────────────── */
-.codeContent :global(.tok-keyword) { color: #569cd6; }
-.codeContent :global(.tok-string)  { color: #ce9178; }
-.codeContent :global(.tok-comment) { color: #6a9955; font-style: italic; }
-.codeContent :global(.tok-number)  { color: #b5cea8; }
-.codeContent :global(.tok-type)    { color: #4ec9b0; }
-.codeContent :global(.tok-builtin) { color: #dcdcaa; }
-.codeContent :global(.tok-jsx-tag) { color: #4ec9b0; }
-.codeContent :global(.tok-attr)    { color: #9cdcfe; }
-.codeContent :global(.tok-op)      { color: #d4d4d4; }
+.codeContent :global(.tok-keyword) { color: var(--du-kw); }
+.codeContent :global(.tok-string)  { color: var(--du-str); }
+.codeContent :global(.tok-comment) { color: var(--du-comment); font-style: italic; }
+.codeContent :global(.tok-number)  { color: var(--du-num); }
+.codeContent :global(.tok-type)    { color: var(--du-type); }
+.codeContent :global(.tok-builtin) { color: var(--du-builtin); }
+.codeContent :global(.tok-jsx-tag) { color: var(--du-type); }
+.codeContent :global(.tok-attr)    { color: var(--du-accent2); }
+.codeContent :global(.tok-op)      { color: var(--du-code); }
 
 /* ── Architecture / Markdown pane ───────────── */
 .archPane {
   flex: 1;
   overflow: auto;
-  background: #1e1e1e;
-  color: #d4d4d4;
+  background: var(--du-bg);
+  color: var(--du-text);
   padding: 2rem 2.5rem;
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 0.875rem;
@@ -253,23 +378,23 @@
 }
 
 .archPane h1 {
-  color: #cccccc;
+  color: var(--du-title);
   font-size: 1.4rem;
   margin: 0 0 0.5rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid #3c3c3c;
+  border-bottom: 1px solid var(--du-border);
 }
 
 .archPane h2 {
-  color: #cccccc;
+  color: var(--du-title);
   font-size: 1.1rem;
   margin: 1.75rem 0 0.5rem;
   padding-bottom: 0.25rem;
-  border-bottom: 1px solid #3c3c3c;
+  border-bottom: 1px solid var(--du-border);
 }
 
 .archPane h3 {
-  color: #aaaaaa;
+  color: var(--du-text-dim);
   font-size: 0.95rem;
   margin: 1.25rem 0 0.4rem;
 }
@@ -279,22 +404,22 @@
 }
 
 .archPane blockquote {
-  border-left: 3px solid #3c3c3c;
-  color: #969696;
+  border-left: 3px solid var(--du-border);
+  color: var(--du-text-dim);
   margin: 0.75rem 0;
   padding-left: 1rem;
   font-style: italic;
 }
 
 .archPane pre {
-  background: #252526;
-  border: 1px solid #3c3c3c;
+  background: var(--du-sidebar);
+  border: 1px solid var(--du-border);
   border-radius: 4px;
   padding: 0.75rem 1rem;
   overflow-x: auto;
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.75rem;
-  color: #ce9178;
+  color: var(--du-str);
   margin: 0.75rem 0;
   line-height: 1.5;
 }
@@ -305,7 +430,7 @@
   padding: 0.1em 0.35em;
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.85em;
-  color: #ce9178;
+  color: var(--du-str);
 }
 
 .archPane pre code {
@@ -321,21 +446,21 @@
 }
 
 .archPane th {
-  background: #2d2d2d;
-  color: #cccccc;
+  background: var(--du-sidebar);
+  color: var(--du-title);
   padding: 0.4rem 0.75rem;
-  border: 1px solid #3c3c3c;
+  border: 1px solid var(--du-border);
   text-align: left;
 }
 
 .archPane td {
   padding: 0.35rem 0.75rem;
-  border: 1px solid #3c3c3c;
-  color: #cccccc;
+  border: 1px solid var(--du-border);
+  color: var(--du-text);
 }
 
 .archPane tr:nth-child(even) td {
-  background: #252526;
+  background: var(--du-sidebar);
 }
 
 .archPane ul, .archPane ol {
@@ -348,7 +473,7 @@
 }
 
 .archPane strong {
-  color: #cccccc;
+  color: var(--du-title);
   font-weight: 600;
 }
 
@@ -356,12 +481,12 @@
 .insightsPanel {
   width: 300px;
   flex-shrink: 0;
-  background: #252526;
-  border-left: 1px solid #3c3c3c;
+  background: var(--du-sidebar);
+  border-left: 1px solid var(--du-border);
   overflow-y: auto;
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 0.75rem;
-  color: #cccccc;
+  color: var(--du-text);
   display: flex;
   flex-direction: column;
 }
@@ -369,10 +494,10 @@
 .insightsPanelHeader {
   font-size: 0.6rem;
   letter-spacing: 0.15em;
-  color: #bbbbbb;
+  color: var(--du-text);
   font-weight: 700;
   padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid #3c3c3c;
+  border-bottom: 1px solid var(--du-border);
   user-select: none;
   text-transform: uppercase;
   display: flex;
@@ -468,21 +593,21 @@
 
 .insightsDecision {
   font-size: 0.7rem;
-  color: #aaaaaa;
+  color: var(--du-text-dim);
   line-height: 1.45;
   padding-left: 0.6rem;
-  border-left: 2px solid #3c3c3c;
+  border-left: 2px solid var(--du-border);
   margin-bottom: 0.3rem;
 }
 
 .insightsContributor {
   font-size: 0.7rem;
-  color: #ce9178;
+  color: var(--du-str);
 }
 
 .insightsDivider {
   border: none;
-  border-top: 1px solid #3c3c3c;
+  border-top: 1px solid var(--du-border);
   margin: 0;
 }
 
@@ -493,7 +618,7 @@
   justify-content: center;
   flex-direction: column;
   gap: 0.5rem;
-  color: #3c3c3c;
+  color: var(--du-border);
   font-size: 0.75rem;
   text-align: center;
   padding: 2rem;
@@ -501,8 +626,8 @@
 
 /* ── Mermaid diagram blocks ─────────────────── */
 .archPane :global(.mermaid-block) {
-  background: #1a1a1a;
-  border: 1px solid #3c3c3c;
+  background: var(--du-sidebar);
+  border: 1px solid var(--du-border);
   border-radius: 6px;
   padding: 1.5rem;
   margin: 1rem 0;
@@ -516,7 +641,7 @@
 }
 
 .archPane :global(.mermaid-loading) {
-  color: #585858;
+  color: var(--du-text-muted);
   font-style: italic;
   font-size: 0.75rem;
   padding: 1rem;
@@ -527,7 +652,7 @@
   margin-left: auto;
   padding: 0 0.75rem;
   font-size: 0.65rem;
-  color: #969696;
+  color: var(--du-text-dim);
   border: none;
   background: transparent;
   cursor: pointer;
@@ -537,29 +662,29 @@
   gap: 0.3rem;
   white-space: nowrap;
   flex-shrink: 0;
-  border-left: 1px solid #252526;
+  border-left: 1px solid var(--du-border2);
   transition: color 0.1s, background 0.1s;
   letter-spacing: 0.05em;
 }
 
 .insightsToggle:hover {
   color: #cccccc;
-  background: #2a2d2e;
+  background: var(--du-hover);
 }
 
 .insightsToggleActive {
-  color: #4ec9b0;
+  color: var(--du-accent2);
 }
 
 /* ── Loading / status ───────────────────────── */
 .statusBar {
   height: 22px;
-  background: #007acc;
+  background: var(--du-status-bg);
   display: flex;
   align-items: center;
   padding: 0 0.75rem;
   font-size: 0.65rem;
-  color: #ffffff;
+  color: var(--du-status-txt);
   gap: 1rem;
   flex-shrink: 0;
   user-select: none;

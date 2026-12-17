@@ -495,6 +495,7 @@ export default function DevUltraClient() {
   const archRef = useRef<HTMLDivElement>(null);
   const [statusMsg, setStatusMsg] = useState('Loading workspace...');
   const [showInsights, setShowInsights] = useState(true);
+  const [theme, setTheme] = useState<'dark' | 'light' | 'quill'>('dark');
 
   useEffect(() => {
     fetch('/api/dev-ultra/files')
@@ -510,31 +511,30 @@ export default function DevUltraClient() {
       });
   }, []);
 
-  // Render Mermaid diagrams after arch content loads
+  // Render Mermaid diagrams after arch content or theme changes
   useEffect(() => {
     if (!archContent || !archRef.current) return;
     const blocks = archRef.current.querySelectorAll<HTMLDivElement>('.mermaid-block');
     if (!blocks.length) return;
+
+    const mermaidTheme = theme === 'light' ? 'default' : theme === 'quill' ? 'forest' : 'dark';
+    const themeVars = theme === 'dark' ? {
+      primaryColor: '#3F5A40', primaryTextColor: '#d4d4d4', primaryBorderColor: '#4ec9b0',
+      lineColor: '#7FC87A', secondaryColor: '#252526', tertiaryColor: '#1e1e1e',
+      background: '#1e1e1e', mainBkg: '#252526', nodeBorder: '#4ec9b0',
+      clusterBkg: '#2d2d2d', titleColor: '#cccccc', edgeLabelBackground: '#1e1e1e',
+    } : theme === 'quill' ? {
+      primaryColor: '#3F5A40', primaryTextColor: '#fff', primaryBorderColor: '#5E8A60',
+      lineColor: '#5E8A60', secondaryColor: '#E8F0E8', tertiaryColor: '#F0F5F0',
+      background: '#F0F5F0', mainBkg: '#FAFAF8', nodeBorder: '#3F5A40',
+      clusterBkg: '#E8F0E8', titleColor: '#1A2B1A', edgeLabelBackground: '#E8F0E8',
+    } : {};
+
     import('mermaid').then(({ default: mermaid }) => {
       mermaid.initialize({
         startOnLoad: false,
-        theme: 'dark',
-        themeVariables: {
-          primaryColor: '#3F5A40',
-          primaryTextColor: '#d4d4d4',
-          primaryBorderColor: '#4ec9b0',
-          lineColor: '#7FC87A',
-          secondaryColor: '#252526',
-          tertiaryColor: '#1e1e1e',
-          background: '#1e1e1e',
-          mainBkg: '#252526',
-          nodeBorder: '#4ec9b0',
-          clusterBkg: '#2d2d2d',
-          titleColor: '#cccccc',
-          edgeLabelBackground: '#1e1e1e',
-          fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
-          fontSize: '13px',
-        },
+        theme: mermaidTheme,
+        themeVariables: { ...themeVars, fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif', fontSize: '13px' },
       });
       let idx = 0;
       blocks.forEach(block => {
@@ -549,7 +549,7 @@ export default function DevUltraClient() {
         });
       });
     });
-  }, [archContent]);
+  }, [archContent, theme]);
 
   const openFile = useCallback(async (path: string, name: string) => {
     setActiveView('file');
@@ -636,10 +636,22 @@ export default function DevUltraClient() {
     : 0;
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-theme={theme}>
       {/* Top bar */}
       <div className={styles.topBar}>
         <div className={styles.topBarTitle}>DEV-ULTRA</div>
+        <div className={styles.themePicker}>
+          {(['dark', 'light', 'quill'] as const).map(t => (
+            <button
+              key={t}
+              className={`${styles.themeBtn} ${theme === t ? styles.themeBtnActive : ''}`}
+              onClick={() => setTheme(t)}
+              title={t === 'dark' ? 'Dark (VS Code)' : t === 'light' ? 'Light' : 'Quillmont Green'}
+            >
+              {t === 'dark' ? '◼' : t === 'light' ? '◻' : '◈'}
+            </button>
+          ))}
+        </div>
         <div className={styles.tabBar}>
           <button
             className={`${styles.tab} ${activeView === 'arch' && activeTab === '__arch__' ? styles.tabActive : ''}`}

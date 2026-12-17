@@ -9,49 +9,46 @@
 
 ```mermaid
 graph TB
-    subgraph Client["Browser / Mobile"]
-        UI[React App<br>Next.js 15 App Router]
-        Map[Leaflet.js Map<br>OpenStreetMap tiles]
-        DL[DevLens Inspector<br>+ CP1/CP2 Tours]
+    subgraph CLIENT["Browser / Mobile"]
+        UI["React App — Next.js 15 App Router"]
+        MAP["Leaflet.js Map — OpenStreetMap tiles"]
+        DL["DevLens Inspector + CP1/CP2 Tours"]
     end
 
-    subgraph Edge["Vercel Edge Runtime"]
-        MW[middleware.ts<br>JWT verification<br>Route protection]
+    subgraph EDGE["Vercel Edge Runtime"]
+        MW["middleware.ts — JWT verify — Route guard"]
     end
 
-    subgraph Server["Vercel Serverless Functions"]
-        AUTH[/api/auth/*<br>login · logout · me]
-        SHIP[/api/shipments<br>/api/stats<br>/api/vehicles<br>/api/analytics]
-        INV[/api/inventory/*<br>forecast · restock · movements]
-        NOTIF[/api/notifications]
-        ADM[/api/admin/users]
-        DBA[DB Adapter<br>src/lib/db.ts]
+    subgraph SERVER["Vercel Serverless Functions"]
+        AUTH["api/auth — login, logout, me"]
+        SHIP["api/shipments, stats, vehicles, analytics"]
+        INV["api/inventory — forecast, restock, movements"]
+        NOTIF["api/notifications"]
+        ADM["api/admin/users"]
+        DBA["DB Adapter — src/lib/db.ts"]
     end
 
-    subgraph DB["Database Layer"]
-        SQ[(SQLite<br>local dev<br>better-sqlite3)]
-        NE[(Neon PostgreSQL<br>Vercel production<br>serverless HTTP)]
+    subgraph DATA["Database Layer"]
+        SQ[("SQLite — local dev")]
+        NE[("Neon PostgreSQL — Vercel")]
     end
 
-    subgraph External["External Services"]
-        OSM[OpenStreetMap CDN]
-        GH[GitHub<br>War Room events]
-    end
+    OSM["OpenStreetMap CDN"]
 
-    UI -->|fetch + httpOnly cookie| MW
-    MW -->|forward| AUTH
-    MW -->|forward| SHIP
-    MW -->|forward| INV
-    MW -->|forward| NOTIF
-    MW -->|forward| ADM
-    Map -->|tile requests| OSM
+    UI -->|"fetch + httpOnly cookie"| MW
+    MW --> AUTH
+    MW --> SHIP
+    MW --> INV
+    MW --> NOTIF
+    MW --> ADM
+    MAP -->|"tile requests"| OSM
     AUTH --> DBA
     SHIP --> DBA
     INV --> DBA
     NOTIF --> DBA
     ADM --> DBA
-    DBA -->|DATABASE_URL = file| SQ
-    DBA -->|DATABASE_URL = postgres| NE
+    DBA -->|"file path"| SQ
+    DBA -->|"postgresql://"| NE
 ```
 
 ---
