@@ -151,6 +151,16 @@ function initSqliteSchema(db: any) {
     CREATE INDEX IF NOT EXISTS idx_inv_movements_product ON inventory_movements(product_id);
     CREATE INDEX IF NOT EXISTS idx_inv_movements_created ON inventory_movements(created_at);
     CREATE INDEX IF NOT EXISTS idx_restock_status ON restock_recommendations(status);
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      name TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'viewer',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      last_login TEXT
+    );
   `);
   seedIfEmpty(db);
 }
@@ -189,6 +199,24 @@ function seedIfEmpty(db: any) {
   ih.run('s4', 'in_transit', 'In transit', 12.9100, 77.6300);
   ih.run('s5', 'created', 'Created', 12.9716, 77.5946);
   ih.run('s5', 'delivered', 'Successfully delivered', 12.9299, 77.5831);
+
+  // Seed demo users
+  const userCount = (db.prepare('SELECT COUNT(*) as c FROM users').get() as { c: number }).c;
+  if (userCount === 0) {
+    const bcrypt = require('bcryptjs');
+    const demoUsers = [
+      { id: 'usr_001', email: 'superadmin@quillmont.com', name: 'Michael Scott',  role: 'super_admin',      pw: 'SuperAdmin2026!' },
+      { id: 'usr_002', email: 'admin@quillmont.com',      name: 'Dwight Schrute', role: 'admin',            pw: 'Admin2026!' },
+      { id: 'usr_003', email: 'dispatch@quillmont.com',   name: 'Jim Halpert',    role: 'dispatch_manager', pw: 'Dispatch2026!' },
+      { id: 'usr_004', email: 'inventory@quillmont.com',  name: 'Darryl Philbin', role: 'inventory_manager',pw: 'Inventory2026!' },
+      { id: 'usr_005', email: 'viewer@quillmont.com',     name: 'Pam Beesly',     role: 'viewer',           pw: 'Viewer2026!' },
+      { id: 'usr_006', email: 'demo@quillmont.com',       name: 'Ryan Howard',    role: 'demo',             pw: 'Demo2026!' },
+    ];
+    const iu = db.prepare('INSERT OR IGNORE INTO users (id, email, password_hash, name, role) VALUES (?, ?, ?, ?, ?)');
+    for (const u of demoUsers) {
+      iu.run(u.id, u.email, bcrypt.hashSync(u.pw, 10), u.name, u.role);
+    }
+  }
 
   // Seed inventory products
   const invCount = (db.prepare('SELECT COUNT(*) as c FROM inventory_products').get() as { c: number }).c;
@@ -335,6 +363,19 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
   await adapter.execute('CREATE INDEX IF NOT EXISTS idx_inv_movements_created ON inventory_movements(created_at)');
   await adapter.execute('CREATE INDEX IF NOT EXISTS idx_restock_status ON restock_recommendations(status)');
 
+  await adapter.execute(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      name TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'viewer',
+      is_active BOOLEAN NOT NULL DEFAULT true,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      last_login TIMESTAMPTZ
+    )
+  `);
+
   const rows = await adapter.query<{ c: string }>('SELECT COUNT(*) as c FROM vehicles');
   if (parseInt(rows[0]?.c ?? '0') === 0) {
 
@@ -382,7 +423,7 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
 
   // Inventory seed
   const invRows = await adapter.query<{ c: string }>('SELECT COUNT(*) as c FROM inventory_products');
-  if (parseInt(invRows[0]?.c ?? '0') > 0) return;
+  if (parseInt(invRows[0]?.c ?? '0') === 0) {
 
   const products = [
     ['prod_001','Quillmont A4 Standard','QP-A4-STD','paper','reams',342,100,150,2000,800,7,4.50,'Scranton Warehouse'],
