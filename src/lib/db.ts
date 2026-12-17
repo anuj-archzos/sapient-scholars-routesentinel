@@ -476,6 +476,26 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
       [pid, mtype, qty, reftype, notes, ts.toISOString()]
     );
   }
+  } // end inventory seed block
+
+  // Seed demo users (pre-hashed — safe to commit, hashes are not reversible)
+  const userRows = await adapter.query<{ c: string }>('SELECT COUNT(*) as c FROM users');
+  if (parseInt(userRows[0]?.c ?? '0') === 0) {
+    const seedUsers = [
+      { id:'usr_001', email:'superadmin@quillmont.com', name:'Michael Scott',  role:'super_admin',       h:'$2b$10$U8wcSQyv42GDB4/ArHEXZ.n6uY3VrqgdGoPm7QqMCuhtZJeNFbHde' },
+      { id:'usr_002', email:'admin@quillmont.com',      name:'Dwight Schrute', role:'admin',              h:'$2b$10$r8oeJyQhNJr2n7OxQkVlwO.4jbB6ilZQCZT9izwgeue1jR3nYHVSW' },
+      { id:'usr_003', email:'dispatch@quillmont.com',   name:'Jim Halpert',    role:'dispatch_manager',   h:'$2b$10$qaDnfzZIDFluH4ACgdbGP.Ahaaq9z1mgFcyokP.bzhMb1Rhyu/TEe' },
+      { id:'usr_004', email:'inventory@quillmont.com',  name:'Darryl Philbin', role:'inventory_manager',  h:'$2b$10$jcFrtoEtAvLQwxPVUZM78uk4dMgdr5rqjoP4gnPKDYUUOHu5zBcRW' },
+      { id:'usr_005', email:'viewer@quillmont.com',     name:'Pam Beesly',     role:'viewer',             h:'$2b$10$GdlYpNmcMNO5Ykdhw92gZO55UPom.DzelIAbiYhq1x1NYVGcQzpI.' },
+      { id:'usr_006', email:'demo@quillmont.com',       name:'Ryan Howard',    role:'demo',               h:'$2b$10$7GZR25kP6lhqkYH8Cf1x.uSWVeKhzN5BxcVVEx4UZVd6xstgkpUgq' },
+    ];
+    for (const u of seedUsers) {
+      await adapter.execute(
+        'INSERT INTO users (id, email, password_hash, name, role) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING',
+        [u.id, u.email, u.h, u.name, u.role]
+      );
+    }
+  }
 }
 
 // ── SINGLETON ─────────────────────────────────────────────────────────────────

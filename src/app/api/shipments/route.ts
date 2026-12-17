@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
+import { getSession } from '@/lib/auth';
+import { can } from '@/lib/permissions';
 import { v4 as uuidv4 } from 'uuid';
 
 export async function GET(req: NextRequest) {
   try {
+    const session = await getSession();
+    if (!session) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    if (!can(session.role, 'view_shipments')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     const db = await getDb();
     const { searchParams } = new URL(req.url);
     const status = searchParams.get('status');
@@ -41,6 +46,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getSession();
+    if (!session) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    if (!can(session.role, 'create_shipment')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     const db = await getDb();
     const body = await req.json();
     const { product, quantity, origin, origin_lat, origin_lng, destination, destination_lat, destination_lng, priority, vehicle_id, expected_delivery } = body;
