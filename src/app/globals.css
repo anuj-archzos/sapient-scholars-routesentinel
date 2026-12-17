@@ -1,30 +1,112 @@
+/* Quillmont Paper Co. — design tokens (inlined to avoid CSS @import path issues) */
+:root {
+  --qp-paper: #FBF8F2;
+  --qp-beige: #F3EDE1;
+  --qp-beige-2: #E8DFCE;
+  --qp-green: #5E7D5A;
+  --qp-green-dark: #3F5A40;
+  --qp-green-light: #A8BFA0;
+  --qp-green-wash: #D5E0CF;
+  --qp-charcoal: #2B2B2B;
+  --qp-charcoal-2: #4A4A48;
+  --qp-wood: #A9784C;
+  --qp-wood-dark: #7A5233;
+  --qp-kraft: #C9A26B;
+  --qp-mustard: #D4A64A;
+  --qp-blue: #4A6A85;
+  --qp-red: #B5523B;
+  --qp-status-in-transit: #4A6A85;
+  --qp-status-delivered: #5E7D5A;
+  --qp-status-delayed: #B5523B;
+  --qp-status-pending: #9A7428;
+  --qp-font-display: Georgia, 'Times New Roman', serif;
+  --qp-font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --qp-font-mono: 'Courier New', Courier, monospace;
+  --qp-radius: 10px;
+  --qp-shadow: 0 1px 2px rgba(43,43,43,.08), 0 4px 14px rgba(43,43,43,.06);
+  --qp-bg-paper: url('/assets/backgrounds/paper-texture.svg');
+}
+
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--qp-paper);
+  color: var(--qp-charcoal);
+  font-family: var(--qp-font-body);
 }
 
-.maplibregl-map {
-  font-family: inherit;
+.maplibregl-map { font-family: var(--qp-font-body); }
+
+/* Office card shadow */
+.qp-card {
+  background: white;
+  border-radius: var(--qp-radius);
+  box-shadow: var(--qp-shadow);
+  border: 1px solid var(--qp-beige-2);
 }
+
+/* Scene image hero */
+.scene-hero {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: var(--qp-radius) var(--qp-radius) 0 0;
+}
+
+/* Progress track */
+.phase-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+}
+.phase-step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+.phase-step::before {
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  right: -50%;
+  height: 2px;
+  background: var(--qp-beige-2);
+  z-index: 0;
+}
+.phase-step:last-child::before { display: none; }
+.phase-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--qp-beige-2);
+  background: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.phase-dot.active {
+  background: var(--qp-green);
+  border-color: var(--qp-green);
+  color: white;
+}
+.phase-dot.past {
+  background: var(--qp-green-wash);
+  border-color: var(--qp-green-light);
+  color: var(--qp-green-dark);
+}
+.phase-dot.future {
+  background: white;
+  border-color: var(--qp-beige-2);
+  color: var(--qp-charcoal-2);
+}
+.phase-dot:hover { transform: scale(1.15); }

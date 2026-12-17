@@ -9,42 +9,28 @@ interface Props {
   onSelectShipment: (s: Shipment) => void;
 }
 
-export default function LiveMap({ shipments, vehicles: _vehicles, onSelectShipment }: Props) {
+export default function LiveMap({ shipments, vehicles, onSelectShipment }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<unknown>(null);
-  const markersRef = useRef<Array<{ remove: () => void }>>([]);
+  const markersRef = useRef<{ remove: () => void }[]>([]);
 
   useEffect(() => {
-    let instance: unknown;
-
-    async function initMap() {
+    async function init() {
       const maplibre = await import('maplibre-gl');
       await import('maplibre-gl/dist/maplibre-gl.css');
-
       if (!mapRef.current || mapInstanceRef.current) return;
-
-      instance = new maplibre.Map({
+      mapInstanceRef.current = new maplibre.Map({
         container: mapRef.current,
         style: {
           version: 8,
-          sources: {
-            'osm-tiles': {
-              type: 'raster',
-              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-              tileSize: 256,
-              attribution: '© OpenStreetMap contributors',
-            },
-          },
-          layers: [{ id: 'osm-tiles', type: 'raster', source: 'osm-tiles' }],
+          sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap contributors' } },
+          layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
         },
         center: [77.6245, 12.9352],
         zoom: 11,
       });
-
-      mapInstanceRef.current = instance;
     }
-
-    initMap();
+    init();
     return () => {
       markersRef.current.forEach(m => m.remove());
       markersRef.current = [];
@@ -58,70 +44,54 @@ export default function LiveMap({ shipments, vehicles: _vehicles, onSelectShipme
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
-
     markersRef.current.forEach(m => m.remove());
     markersRef.current = [];
 
-    const addMarkers = async () => {
-      const maplibre = await import('maplibre-gl');
-
+    async function place() {
+      const ml = await import('maplibre-gl');
       for (const s of shipments) {
         if (s.current_lat == null || s.current_lng == null) continue;
-
         const el = document.createElement('div');
-        el.className = 'cursor-pointer';
-        el.style.cssText = `
-          width: 12px; height: 12px; border-radius: 50%;
-          background: ${s.status === 'delivered' ? '#22c55e' : s.status === 'delayed' ? '#ef4444' : '#f59e0b'};
-          border: 2px solid white; box-shadow: 0 0 6px rgba(0,0,0,0.5);
-        `;
+        el.style.cssText = 'cursor:pointer;';
+        el.innerHTML = `<img src="/assets/logistics/trucks/truck-map-marker.svg" width="32" height="32" style="filter:${
+          s.status === 'delivered' ? 'hue-rotate(100deg)' : s.status === 'delayed' ? 'hue-rotate(300deg)' : ''
+        }" title="${s.tracking_number}"/>`;
         el.addEventListener('click', () => onSelectShipment(s));
-        el.title = `${s.tracking_number}: ${s.product}`;
-
-        const marker = new maplibre.Marker({ element: el })
-          .setLngLat([s.current_lng, s.current_lat])
-          .setPopup(new maplibre.Popup({ closeButton: false, offset: 10 }).setHTML(
-            `<div style="font-family:sans-serif;font-size:12px;padding:4px">
+        const marker = new ml.Marker({ element: el }).setLngLat([s.current_lng, s.current_lat])
+          .setPopup(new ml.Popup({ closeButton: false, offset: 16 }).setHTML(
+            `<div style="font-family:sans-serif;font-size:12px;padding:4px;min-width:140px">
               <strong>${s.tracking_number}</strong><br/>${s.product}<br/>
-              <span style="color:#888">${s.status.replace(/_/g,' ')}</span>
+              <span style="color:#666;font-size:11px">${s.status.replace(/_/g,' ')}</span>
             </div>`
-          ))
-          .addTo(map as Parameters<typeof maplibre.Marker.prototype.addTo>[0]);
-
+          )).addTo(map as Parameters<typeof ml.Marker.prototype.addTo>[0]);
         markersRef.current.push(marker);
 
-        const originEl = document.createElement('div');
-        originEl.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#3b82f6;border:1px solid white;';
-        const originMarker = new maplibre.Marker({ element: originEl })
-          .setLngLat([s.origin_lng, s.origin_lat])
-          .addTo(map as Parameters<typeof maplibre.Marker.prototype.addTo>[0]);
-        markersRef.current.push(originMarker);
+        const oEl = document.createElement('div');
+        oEl.innerHTML = `<img src="/assets/logistics/delivery/pin-origin.svg" width="24" height="24"/>`;
+        markersRef.current.push(new ml.Marker({ element: oEl }).setLngLat([s.origin_lng, s.origin_lat]).addTo(map as Parameters<typeof ml.Marker.prototype.addTo>[0]));
 
-        const destEl = document.createElement('div');
-        destEl.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#a855f7;border:1px solid white;';
-        const destMarker = new maplibre.Marker({ element: destEl })
-          .setLngLat([s.destination_lng, s.destination_lat])
-          .addTo(map as Parameters<typeof maplibre.Marker.prototype.addTo>[0]);
-        markersRef.current.push(destMarker);
+        const dEl = document.createElement('div');
+        dEl.innerHTML = `<img src="/assets/logistics/delivery/pin-destination.svg" width="24" height="24"/>`;
+        markersRef.current.push(new ml.Marker({ element: dEl }).setLngLat([s.destination_lng, s.destination_lat]).addTo(map as Parameters<typeof ml.Marker.prototype.addTo>[0]));
       }
-    };
-
-    addMarkers();
+    }
+    place();
   }, [shipments, onSelectShipment]);
 
   return (
-    <div className="relative">
-      <div className="mb-3 flex gap-4 text-xs text-gray-400">
-        <span><span className="inline-block w-2 h-2 rounded-full bg-yellow-500 mr-1"></span>In Transit (SIMULATED)</span>
-        <span><span className="inline-block w-2 h-2 rounded-full bg-green-500 mr-1"></span>Delivered</span>
-        <span><span className="inline-block w-2 h-2 rounded-full bg-red-500 mr-1"></span>Delayed</span>
-        <span><span className="inline-block w-2 h-2 rounded-full bg-blue-500 mr-1"></span>Origin</span>
-        <span><span className="inline-block w-2 h-2 rounded-full bg-purple-500 mr-1"></span>Destination</span>
+    <div>
+      <div style={{ background: 'white', border: '1px solid var(--qp-beige-2)', borderRadius: 'var(--qp-radius) var(--qp-radius) 0 0', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+        <h2 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 18, color: 'var(--qp-green-dark)', margin: 0 }}>Live Tracking Map</h2>
+        <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--qp-charcoal-2)', alignItems: 'center' }}>
+          <span><img src="/assets/logistics/trucks/truck-map-marker.svg" alt="" style={{ width: 16, display: 'inline', verticalAlign: 'middle' }} /> Vehicle</span>
+          <span><img src="/assets/logistics/delivery/pin-origin.svg" alt="" style={{ width: 14, display: 'inline', verticalAlign: 'middle' }} /> Origin</span>
+          <span><img src="/assets/logistics/delivery/pin-destination.svg" alt="" style={{ width: 14, display: 'inline', verticalAlign: 'middle' }} /> Destination</span>
+        </div>
       </div>
-      <div ref={mapRef} className="rounded-lg overflow-hidden border border-gray-800" style={{ height: '500px', width: '100%' }} />
-      <div className="mt-2 text-xs text-gray-500 text-center">
-        Map data © OpenStreetMap contributors | Vehicle positions are SIMULATED
-      </div>
+      <div ref={mapRef} style={{ width: '100%', height: 520, border: '1px solid var(--qp-beige-2)', borderTop: 'none', borderRadius: '0 0 var(--qp-radius) var(--qp-radius)' }} />
+      <p style={{ fontSize: 11, color: 'var(--qp-charcoal-2)', textAlign: 'center', marginTop: 6 }}>
+        Map © OpenStreetMap contributors | Vehicle positions are SIMULATED | Click a marker to open shipment details
+      </p>
     </div>
   );
 }

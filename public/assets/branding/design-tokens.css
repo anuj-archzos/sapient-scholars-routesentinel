@@ -1,0 +1,32 @@
+/* Quillmont Paper Co. — design tokens (generated with the asset pack) */
+:root {
+  --qp-paper: #FBF8F2;
+  --qp-beige: #F3EDE1;
+  --qp-beige-2: #E8DFCE;
+  --qp-green: #5E7D5A;
+  --qp-green-dark: #3F5A40;
+  --qp-green-light: #A8BFA0;
+  --qp-green-wash: #D5E0CF;
+  --qp-charcoal: #2B2B2B;
+  --qp-charcoal-2: #4A4A48;
+  --qp-wood: #A9784C;
+  --qp-wood-dark: #7A5233;
+  --qp-kraft: #C9A26B;
+  --qp-mustard: #D4A64A;
+  --qp-blue: #4A6A85;
+  --qp-red: #B5523B;
+
+  /* status colours for markers, pins and chips (all pass 3:1 on --qp-paper) */
+  --qp-status-in-transit: #4A6A85;
+  --qp-status-delivered: #5E7D5A;
+  --qp-status-delayed: #B5523B;
+  --qp-status-pending: #9A7428;
+
+  --qp-font-display: Georgia, 'Times New Roman', serif;
+  --qp-font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --qp-font-mono: 'Courier New', Courier, monospace;
+
+  --qp-radius: 10px;
+  --qp-shadow: 0 1px 2px rgba(43,43,43,.08), 0 4px 14px rgba(43,43,43,.06);
+  --qp-bg-paper: url('/assets/backgrounds/paper-texture.svg');
+}

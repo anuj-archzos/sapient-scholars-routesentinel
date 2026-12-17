@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Shipment, DashboardStats, Vehicle } from '@/types';
 import StatsBar from './StatsBar';
 import ShipmentTable from './ShipmentTable';
@@ -8,64 +8,47 @@ import ShipmentModal from './ShipmentModal';
 import CreateShipmentModal from './CreateShipmentModal';
 import LiveMap from './LiveMap';
 
+type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking';
+
+const NAV: { id: Section; label: string; icon: string; desc: string }[] = [
+  { id: 'reception', label: 'Reception', icon: '/assets/icons/reception.svg', desc: 'Home & daily overview' },
+  { id: 'bullpen', label: 'Bullpen', icon: '/assets/icons/bullpen.svg', desc: 'Team workspace' },
+  { id: 'manager', label: "Manager's Office", icon: '/assets/icons/manager-office.svg', desc: 'Operations report' },
+  { id: 'conference', label: 'Conference Room', icon: '/assets/icons/conference-room.svg', desc: 'Analytics' },
+  { id: 'warehouse', label: 'Warehouse', icon: '/assets/icons/warehouse.svg', desc: 'Inventory & stock' },
+  { id: 'dispatch', label: 'Dispatch', icon: '/assets/icons/dispatch.svg', desc: 'Shipment operations' },
+  { id: 'tracking', label: 'Live Tracking', icon: '/assets/icons/map-pin.svg', desc: 'Map & vehicles' },
+];
+
 export default function Dashboard() {
+  const [section, setSection] = useState<Section>('reception');
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedShipment, setSelectedShipment] = useState<Shipment | null>(null);
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
-  const [simulating, setSimulating] = useState(true);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'map'>('dashboard');
   const [loading, setLoading] = useState(true);
-  const simRef = useRef<NodeJS.Timeout | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const fetchData = useCallback(async () => {
-    try {
-      const params = new URLSearchParams();
-      if (statusFilter !== 'all') params.set('status', statusFilter);
-      if (search) params.set('search', search);
-
-      const [shipmentsRes, statsRes, vehiclesRes] = await Promise.all([
-        fetch(`/api/shipments?${params}`),
-        fetch('/api/stats'),
-        fetch('/api/vehicles'),
-      ]);
-
-      const [shipmentsData, statsData, vehiclesData] = await Promise.all([
-        shipmentsRes.json(),
-        statsRes.json(),
-        vehiclesRes.json(),
-      ]);
-
-      setShipments(shipmentsData);
-      setStats(statsData);
-      setVehicles(vehiclesData);
-      setLoading(false);
-    } catch (e) {
-      console.error('Fetch error:', e);
-      setLoading(false);
-    }
+    const params = new URLSearchParams();
+    if (statusFilter !== 'all') params.set('status', statusFilter);
+    if (search) params.set('search', search);
+    const [s, st, v] = await Promise.all([
+      fetch(`/api/shipments?${params}`).then(r => r.json()),
+      fetch('/api/stats').then(r => r.json()),
+      fetch('/api/vehicles').then(r => r.json()),
+    ]);
+    setShipments(s); setStats(st); setVehicles(v); setLoading(false);
   }, [statusFilter, search]);
 
-  const runSimTick = useCallback(async () => {
-    await fetch('/api/simulate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'tick' }) });
-    fetchData();
-  }, [fetchData]);
-
+  useEffect(() => { fetchData(); }, [fetchData]);
   useEffect(() => {
-    fetchData();
+    const t = setInterval(fetchData, 10000);
+    return () => clearInterval(t);
   }, [fetchData]);
-
-  useEffect(() => {
-    if (simulating) {
-      simRef.current = setInterval(runSimTick, 4000);
-    } else {
-      if (simRef.current) clearInterval(simRef.current);
-    }
-    return () => { if (simRef.current) clearInterval(simRef.current); };
-  }, [simulating, runSimTick]);
 
   const handleStatusUpdate = async (id: string, status: string) => {
     await fetch(`/api/shipments/${id}`, {
@@ -74,110 +57,73 @@ export default function Dashboard() {
       body: JSON.stringify({ status }),
     });
     fetchData();
-    if (selectedShipment?.id === id) {
-      const res = await fetch(`/api/shipments/${id}`);
-      setSelectedShipment(await res.json());
-    }
   };
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      <header className="bg-gray-900 border-b border-gray-800 px-6 py-4">
-        <div className="max-w-screen-2xl mx-auto flex items-center justify-between">
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--qp-paper)' }}>
+      {/* Top bar */}
+      <header style={{ backgroundColor: 'var(--qp-green-dark)', color: 'white', borderBottom: '2px solid var(--qp-green)' }}>
+        <div className="max-w-screen-xl mx-auto flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center font-bold text-sm">RS</div>
-            <div>
-              <h1 className="text-lg font-semibold text-white">RouteSentinel</h1>
-              <p className="text-xs text-gray-400">Intelligent Shipment Operations</p>
-            </div>
+            <img src="/assets/branding/quillmont-logo-horizontal-dark.svg" alt="Quillmont Paper Co." style={{ height: 36 }} />
           </div>
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-xs">
-              <span className={`w-2 h-2 rounded-full ${simulating ? 'bg-green-500 animate-pulse' : 'bg-gray-500'}`}></span>
-              <span className="text-gray-400">{simulating ? 'Simulation Active' : 'Simulation Paused'}</span>
-              <span className="text-yellow-500 font-medium">[SIMULATED]</span>
-            </span>
-            <button
-              onClick={() => setSimulating(s => !s)}
-              className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${simulating ? 'bg-yellow-600 hover:bg-yellow-700 text-white' : 'bg-green-700 hover:bg-green-800 text-white'}`}
-            >
-              {simulating ? 'Pause Sim' : 'Resume Sim'}
-            </button>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="px-3 py-1.5 rounded text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white transition-colors"
-            >
-              + New Shipment
-            </button>
-            <button onClick={fetchData} className="px-3 py-1.5 rounded text-xs font-medium bg-gray-700 hover:bg-gray-600 text-white transition-colors">
-              Refresh
-            </button>
+          <div className="hidden md:flex items-center gap-1">
+            {NAV.map(n => (
+              <button
+                key={n.id}
+                onClick={() => setSection(n.id)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded text-sm transition-all"
+                style={{
+                  backgroundColor: section === n.id ? 'var(--qp-green)' : 'transparent',
+                  color: 'white',
+                  fontWeight: section === n.id ? 600 : 400,
+                }}
+              >
+                <img src={n.icon} alt="" style={{ width: 16, height: 16, filter: 'invert(1)', opacity: 0.9 }} />
+                {n.label}
+              </button>
+            ))}
           </div>
+          {/* Mobile hamburger */}
+          <button className="md:hidden text-white px-2" onClick={() => setMobileNavOpen(o => !o)}>
+            <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2"><line x1="2" y1="6" x2="20" y2="6"/><line x1="2" y1="12" x2="20" y2="12"/><line x1="2" y1="18" x2="20" y2="18"/></svg>
+          </button>
         </div>
+        {/* Mobile nav */}
+        {mobileNavOpen && (
+          <div className="md:hidden border-t" style={{ borderColor: 'var(--qp-green)', backgroundColor: 'var(--qp-green-dark)' }}>
+            {NAV.map(n => (
+              <button key={n.id} onClick={() => { setSection(n.id); setMobileNavOpen(false); }}
+                className="flex items-center gap-2 w-full px-4 py-3 text-sm text-white border-b"
+                style={{ borderColor: 'rgba(255,255,255,0.1)', backgroundColor: section === n.id ? 'var(--qp-green)' : 'transparent' }}>
+                <img src={n.icon} alt="" style={{ width: 18, height: 18, filter: 'invert(1)' }} />
+                <div className="text-left"><div className="font-medium">{n.label}</div><div style={{ opacity: 0.7, fontSize: 11 }}>{n.desc}</div></div>
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
-      <div className="max-w-screen-2xl mx-auto px-6 py-6">
-        {stats && <StatsBar stats={stats} />}
-
-        <div className="flex gap-1 mb-6 border-b border-gray-800">
-          <button
-            onClick={() => setActiveTab('dashboard')}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${activeTab === 'dashboard' ? 'text-blue-400 border-b-2 border-blue-400' : 'text-gray-400 hover:text-gray-200'}`}
-          >
-            Shipments
-          </button>
-          <button
-            onClick={() => setActiveTab('map')}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${activeTab === 'map' ? 'text-blue-400 border-b-2 border-blue-400' : 'text-gray-400 hover:text-gray-200'}`}
-          >
-            Live Map
-          </button>
-        </div>
-
-        {activeTab === 'dashboard' && (
-          <div>
-            <div className="flex gap-3 mb-4">
-              <input
-                type="text"
-                placeholder="Search by ID, product, origin, destination..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="flex-1 bg-gray-800 border border-gray-700 rounded px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
-              />
-              <select
-                value={statusFilter}
-                onChange={e => setStatusFilter(e.target.value)}
-                className="bg-gray-800 border border-gray-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
-              >
-                <option value="all">All Statuses</option>
-                <option value="created">Created</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="packed">Packed</option>
-                <option value="dispatched">Dispatched</option>
-                <option value="in_transit">In Transit</option>
-                <option value="out_for_delivery">Out for Delivery</option>
-                <option value="delivered">Delivered</option>
-                <option value="delayed">Delayed</option>
-                <option value="exception">Exception</option>
-              </select>
-            </div>
-
-            {loading ? (
-              <div className="text-center text-gray-400 py-12">Loading shipments...</div>
-            ) : (
-              <ShipmentTable
-                shipments={shipments}
-                onSelect={setSelectedShipment}
-                onStatusUpdate={handleStatusUpdate}
-              />
-            )}
-          </div>
+      <main className="max-w-screen-xl mx-auto px-4 py-6">
+        {section === 'reception' && <ReceptionSection stats={stats} loading={loading} onNavigate={setSection} />}
+        {section === 'bullpen' && <BullpenSection />}
+        {section === 'manager' && <ManagerSection stats={stats} shipments={shipments} />}
+        {section === 'conference' && <ConferenceSection stats={stats} shipments={shipments} />}
+        {section === 'warehouse' && <WarehouseSection shipments={shipments} />}
+        {section === 'dispatch' && (
+          <DispatchSection
+            shipments={shipments} vehicles={vehicles} stats={stats}
+            search={search} setSearch={setSearch}
+            statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+            loading={loading}
+            onSelect={setSelectedShipment}
+            onStatusUpdate={handleStatusUpdate}
+            onNewShipment={() => setShowCreate(true)}
+            onRefresh={fetchData}
+          />
         )}
-
-        {activeTab === 'map' && (
-          <LiveMap shipments={shipments} vehicles={vehicles} onSelectShipment={setSelectedShipment} />
-        )}
-      </div>
+        {section === 'tracking' && <LiveMap shipments={shipments} vehicles={vehicles} onSelectShipment={setSelectedShipment} />}
+      </main>
 
       {selectedShipment && (
         <ShipmentModal
@@ -186,14 +132,284 @@ export default function Dashboard() {
           onStatusUpdate={handleStatusUpdate}
         />
       )}
-
-      {showCreateModal && (
+      {showCreate && (
         <CreateShipmentModal
           vehicles={vehicles}
-          onClose={() => setShowCreateModal(false)}
-          onCreate={() => { setShowCreateModal(false); fetchData(); }}
+          onClose={() => setShowCreate(false)}
+          onCreate={() => { setShowCreate(false); fetchData(); }}
         />
       )}
+    </div>
+  );
+}
+
+/* ── RECEPTION ── */
+function ReceptionSection({ stats, loading, onNavigate }: { stats: DashboardStats | null; loading: boolean; onNavigate: (s: Section) => void }) {
+  return (
+    <div>
+      <div className="qp-card overflow-hidden mb-6">
+        <img src="/assets/backgrounds/branch-exterior-hero.svg" alt="Quillmont Scranton Branch" className="scene-hero" style={{ height: 260 }} />
+        <div className="p-6">
+          <h1 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 26, color: 'var(--qp-green-dark)', marginBottom: 4 }}>
+            Welcome to Quillmont Paper Co.
+          </h1>
+          <p style={{ color: 'var(--qp-charcoal-2)', fontSize: 14 }}>Scranton Branch — RouteSentinel Operations Platform</p>
+        </div>
+      </div>
+
+      {stats && !loading && (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+          {[
+            { label: 'Total Shipments', value: stats.total, color: 'var(--qp-charcoal)' },
+            { label: 'Active', value: stats.active, color: 'var(--qp-blue)' },
+            { label: 'In Transit', value: stats.in_transit, color: 'var(--qp-mustard)' },
+            { label: 'Delivered', value: stats.delivered, color: 'var(--qp-green)' },
+            { label: 'Delayed', value: stats.delayed, color: 'var(--qp-red)' },
+            { label: 'Vehicles Active', value: stats.vehicles_active, color: 'var(--qp-wood)' },
+          ].map(s => (
+            <div key={s.label} className="qp-card p-4 text-center">
+              <div style={{ fontSize: 28, fontWeight: 700, color: s.color }}>{s.value ?? 0}</div>
+              <div style={{ fontSize: 11, color: 'var(--qp-charcoal-2)', marginTop: 2 }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {NAV.slice(1).map(n => (
+          <button key={n.id} onClick={() => onNavigate(n.id as Section)}
+            className="qp-card p-4 flex items-center gap-4 text-left hover:shadow-md transition-shadow w-full">
+            <div style={{ width: 48, height: 48, borderRadius: 10, backgroundColor: 'var(--qp-green-wash)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <img src={n.icon} alt="" style={{ width: 24, height: 24 }} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 600, color: 'var(--qp-charcoal)' }}>{n.label}</div>
+              <div style={{ fontSize: 12, color: 'var(--qp-charcoal-2)', marginTop: 2 }}>{n.desc}</div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── BULLPEN ── */
+const STAFF = [
+  { name: 'Michael Scott', role: 'Regional Manager', avatar: '/assets/office/bullpen/avatars/regional-manager.svg' },
+  { name: 'Dwight Schrute', role: 'Asst. Regional Manager', avatar: '/assets/office/bullpen/avatars/assistant-manager.svg' },
+  { name: 'Pam Beesly', role: 'Receptionist', avatar: '/assets/office/bullpen/avatars/receptionist.svg' },
+  { name: 'Jim Halpert', role: 'Sales Representative', avatar: '/assets/office/bullpen/avatars/sales-rep.svg' },
+  { name: 'Darryl Philbin', role: 'Warehouse Manager', avatar: '/assets/office/bullpen/avatars/warehouse-manager.svg' },
+  { name: 'Ryan Howard', role: 'Logistics Coordinator', avatar: '/assets/office/bullpen/avatars/logistics-coordinator.svg' },
+];
+
+function BullpenSection() {
+  return (
+    <div>
+      <div className="qp-card overflow-hidden mb-6">
+        <img src="/assets/office/bullpen/bullpen-open-plan-desks.svg" alt="Office Bullpen" className="scene-hero" />
+        <div className="p-4" style={{ borderTop: '1px solid var(--qp-beige-2)' }}>
+          <h2 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 20, color: 'var(--qp-green-dark)' }}>Scranton Office — Team Directory</h2>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        {STAFF.map(s => (
+          <div key={s.name} className="qp-card p-4 text-center">
+            <img src={s.avatar} alt={s.role} style={{ width: 72, height: 72, margin: '0 auto 12px', display: 'block' }} />
+            <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--qp-charcoal)' }}>{s.name}</div>
+            <div style={{ fontSize: 11, color: 'var(--qp-charcoal-2)', marginTop: 2 }}>{s.role}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 qp-card overflow-hidden">
+        <img src="/assets/office/bullpen/notice-board.svg" alt="Notice Board" style={{ width: '100%', maxWidth: 420, display: 'block', margin: '0 auto' }} />
+      </div>
+    </div>
+  );
+}
+
+/* ── MANAGER ── */
+function ManagerSection({ stats, shipments }: { stats: DashboardStats | null; shipments: Shipment[] }) {
+  const urgent = shipments.filter(s => s.priority === 'urgent' || s.priority === 'high');
+  return (
+    <div>
+      <div className="qp-card overflow-hidden mb-6">
+        <img src="/assets/office/manager-office/regional-manager-office.svg" alt="Manager's Office" className="scene-hero" />
+        <div className="p-4"><h2 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 20, color: 'var(--qp-green-dark)' }}>Daily Operations Report</h2></div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="qp-card p-5">
+          <h3 style={{ fontWeight: 600, color: 'var(--qp-charcoal)', marginBottom: 12 }}>Today&apos;s Summary</h3>
+          {stats ? (
+            <table style={{ width: '100%', fontSize: 14 }}>
+              <tbody>
+                {[['Total Shipments', stats.total], ['Active', stats.active], ['In Transit', stats.in_transit], ['Delivered Today', stats.delivered], ['Delayed', stats.delayed], ['Vehicles Out', stats.vehicles_active]].map(([k, v]) => (
+                  <tr key={k as string} style={{ borderBottom: '1px solid var(--qp-beige)' }}>
+                    <td style={{ padding: '6px 0', color: 'var(--qp-charcoal-2)' }}>{k}</td>
+                    <td style={{ padding: '6px 0', fontWeight: 700, textAlign: 'right' }}>{v as number}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p style={{ color: 'var(--qp-charcoal-2)' }}>Loading...</p>}
+        </div>
+        <div className="qp-card p-5">
+          <h3 style={{ fontWeight: 600, color: 'var(--qp-charcoal)', marginBottom: 12 }}>High Priority Shipments</h3>
+          {urgent.length === 0 ? (
+            <p style={{ color: 'var(--qp-charcoal-2)', fontSize: 14 }}>No urgent shipments. All good, Michael.</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {urgent.slice(0, 5).map(s => (
+                <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--qp-beige)', fontSize: 13 }}>
+                  <div>
+                    <span style={{ fontFamily: 'var(--qp-font-mono)', color: 'var(--qp-blue)', fontSize: 12 }}>{s.tracking_number}</span>
+                    <span style={{ marginLeft: 8, color: 'var(--qp-charcoal)' }}>{s.product}</span>
+                  </div>
+                  <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 4, backgroundColor: s.priority === 'urgent' ? 'var(--qp-red)' : 'var(--qp-mustard)', color: 'white' }}>{s.priority}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── CONFERENCE ── */
+function ConferenceSection({ stats, shipments }: { stats: DashboardStats | null; shipments: Shipment[] }) {
+  const byStatus: Record<string, number> = {};
+  shipments.forEach(s => { byStatus[s.status] = (byStatus[s.status] || 0) + 1; });
+  return (
+    <div>
+      <div className="qp-card overflow-hidden mb-6">
+        <img src="/assets/office/conference-room/conference-room-whiteboard.svg" alt="Conference Room" className="scene-hero" />
+        <div className="p-4"><h2 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 20, color: 'var(--qp-green-dark)' }}>Conference Room — Performance Analytics</h2></div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="qp-card p-5">
+          <h3 style={{ fontWeight: 600, marginBottom: 12 }}>Shipments by Status</h3>
+          {Object.entries(byStatus).map(([status, count]) => {
+            const pct = stats?.total ? Math.round((count / stats.total) * 100) : 0;
+            return (
+              <div key={status} style={{ marginBottom: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 3 }}>
+                  <span style={{ textTransform: 'capitalize' }}>{status.replace(/_/g, ' ')}</span>
+                  <span style={{ fontWeight: 600 }}>{count}</span>
+                </div>
+                <div style={{ height: 6, backgroundColor: 'var(--qp-beige-2)', borderRadius: 3, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: `${pct}%`, backgroundColor: 'var(--qp-green)', borderRadius: 3, transition: 'width 0.5s' }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="qp-card p-5">
+          <h3 style={{ fontWeight: 600, marginBottom: 12 }}>On-Time Performance</h3>
+          {stats ? (
+            <div style={{ textAlign: 'center', paddingTop: 16 }}>
+              <div style={{ fontSize: 48, fontWeight: 700, color: 'var(--qp-green)' }}>
+                {stats.total > 0 ? Math.round(((stats.total - stats.delayed) / stats.total) * 100) : 100}%
+              </div>
+              <div style={{ color: 'var(--qp-charcoal-2)', fontSize: 13, marginTop: 4 }}>Shipments on time</div>
+              <div style={{ marginTop: 20, display: 'flex', justifyContent: 'center', gap: 24 }}>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--qp-green)' }}>{stats.delivered}</div>
+                  <div style={{ fontSize: 11, color: 'var(--qp-charcoal-2)' }}>Delivered</div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--qp-red)' }}>{stats.delayed}</div>
+                  <div style={{ fontSize: 11, color: 'var(--qp-charcoal-2)' }}>Delayed</div>
+                </div>
+              </div>
+            </div>
+          ) : <p>Loading...</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── WAREHOUSE ── */
+function WarehouseSection({ shipments }: { shipments: Shipment[] }) {
+  const products = shipments.reduce((acc, s) => {
+    if (!acc[s.product]) acc[s.product] = { qty: 0, count: 0 };
+    acc[s.product].qty += s.quantity;
+    acc[s.product].count += 1;
+    return acc;
+  }, {} as Record<string, { qty: number; count: number }>);
+
+  return (
+    <div>
+      <div className="qp-card overflow-hidden mb-6">
+        <img src="/assets/office/warehouse/warehouse-paper-racks.svg" alt="Warehouse" className="scene-hero" />
+        <div className="p-4"><h2 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 20, color: 'var(--qp-green-dark)' }}>Warehouse — Paper Inventory</h2></div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="qp-card p-5">
+          <h3 style={{ fontWeight: 600, marginBottom: 12 }}>Stock in Transit</h3>
+          {Object.entries(products).map(([prod, data]) => (
+            <div key={prod} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid var(--qp-beige)', fontSize: 13 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <img src="/assets/icons/paper-ream.svg" alt="" style={{ width: 20, height: 20, opacity: 0.7 }} />
+                <span style={{ color: 'var(--qp-charcoal)' }}>{prod}</span>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontWeight: 700 }}>{data.qty.toLocaleString()} units</div>
+                <div style={{ fontSize: 11, color: 'var(--qp-charcoal-2)' }}>{data.count} shipment{data.count !== 1 ? 's' : ''}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="qp-card p-5 flex flex-col items-center justify-center gap-4">
+          <img src="/assets/logistics/paper-boxes/ream-shelf-stack.svg" alt="Paper stock" style={{ width: 180 }} />
+          <img src="/assets/logistics/packaging/pallet-shrink-wrapped.svg" alt="Pallets ready" style={{ width: 160 }} />
+          <p style={{ fontSize: 13, color: 'var(--qp-charcoal-2)', textAlign: 'center' }}>All pallets staged for dispatch</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── DISPATCH ── */
+function DispatchSection({ shipments, vehicles, stats, search, setSearch, statusFilter, setStatusFilter, loading, onSelect, onStatusUpdate, onNewShipment, onRefresh }: {
+  shipments: Shipment[]; vehicles: Vehicle[]; stats: DashboardStats | null;
+  search: string; setSearch: (s: string) => void;
+  statusFilter: string; setStatusFilter: (s: string) => void;
+  loading: boolean;
+  onSelect: (s: Shipment) => void;
+  onStatusUpdate: (id: string, status: string) => void;
+  onNewShipment: () => void;
+  onRefresh: () => void;
+}) {
+  return (
+    <div>
+      <div className="qp-card overflow-hidden mb-6">
+        <img src="/assets/logistics/delivery/loading-dock-dispatch.svg" alt="Loading Dock" className="scene-hero" />
+        <div className="p-4 flex items-center justify-between flex-wrap gap-3" style={{ borderTop: '1px solid var(--qp-beige-2)' }}>
+          <h2 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 20, color: 'var(--qp-green-dark)' }}>Dispatch — Shipment Operations</h2>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button onClick={onRefresh} style={{ padding: '6px 14px', fontSize: 13, border: '1px solid var(--qp-beige-2)', borderRadius: 6, backgroundColor: 'white', cursor: 'pointer' }}>Refresh</button>
+            <button onClick={onNewShipment} style={{ padding: '6px 14px', fontSize: 13, backgroundColor: 'var(--qp-green)', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}>+ New Shipment</button>
+          </div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+        <input
+          type="text" placeholder="Search ID, product, origin, destination..."
+          value={search} onChange={e => setSearch(e.target.value)}
+          style={{ flex: 1, minWidth: 200, padding: '8px 12px', fontSize: 13, border: '1px solid var(--qp-beige-2)', borderRadius: 6, backgroundColor: 'white', outline: 'none' }}
+        />
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
+          style={{ padding: '8px 12px', fontSize: 13, border: '1px solid var(--qp-beige-2)', borderRadius: 6, backgroundColor: 'white', outline: 'none' }}>
+          <option value="all">All Statuses</option>
+          {['created','confirmed','packed','dispatched','in_transit','out_for_delivery','delivered','delayed','exception'].map(s => (
+            <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
+          ))}
+        </select>
+      </div>
+      {loading ? <p style={{ textAlign: 'center', color: 'var(--qp-charcoal-2)', padding: 32 }}>Loading shipments...</p>
+        : <ShipmentTable shipments={shipments} onSelect={onSelect} onStatusUpdate={onStatusUpdate} />}
     </div>
   );
 }
