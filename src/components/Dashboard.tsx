@@ -7,6 +7,8 @@ import ShipmentTable from './ShipmentTable';
 import ShipmentModal from './ShipmentModal';
 import CreateShipmentModal from './CreateShipmentModal';
 import LiveMap from './LiveMap';
+import KpiCard from './KpiCard';
+import RecentActivity from './RecentActivity';
 
 type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking';
 
@@ -158,21 +160,22 @@ function ReceptionSection({ stats, loading, onNavigate }: { stats: DashboardStat
       </div>
 
       {stats && !loading && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
-          {[
-            { label: 'Total Shipments', value: stats.total, color: 'var(--qp-charcoal)' },
-            { label: 'Active', value: stats.active, color: 'var(--qp-blue)' },
-            { label: 'In Transit', value: stats.in_transit, color: 'var(--qp-mustard)' },
-            { label: 'Delivered', value: stats.delivered, color: 'var(--qp-green)' },
-            { label: 'Delayed', value: stats.delayed, color: 'var(--qp-red)' },
-            { label: 'Vehicles Active', value: stats.vehicles_active, color: 'var(--qp-wood)' },
-          ].map(s => (
-            <div key={s.label} className="qp-card p-4 text-center">
-              <div style={{ fontSize: 28, fontWeight: 700, color: s.color }}>{s.value ?? 0}</div>
-              <div style={{ fontSize: 11, color: 'var(--qp-charcoal-2)', marginTop: 2 }}>{s.label}</div>
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+            <KpiCard value={stats.total ?? 0} label="Total Shipments" icon="/assets/icons/clipboard.svg" color="var(--qp-charcoal)" />
+            <KpiCard value={stats.active ?? 0} label="Active" icon="/assets/icons/truck.svg" color="var(--qp-blue)" trend="neutral" />
+            <KpiCard value={stats.in_transit ?? 0} label="In Transit" icon="/assets/icons/route.svg" color="var(--qp-mustard)" trend="up" />
+            <KpiCard value={stats.delivered ?? 0} label="Delivered" icon="/assets/icons/delivered.svg" color="var(--qp-green)" trend="up" />
+            <KpiCard value={stats.delayed ?? 0} label="Delayed" icon="/assets/icons/delay.svg" color="var(--qp-red)" trend={(stats.delayed ?? 0) > 0 ? 'down' : 'neutral'} />
+            <KpiCard value={stats.vehicles_active ?? 0} label="Vehicles Out" icon="/assets/icons/van.svg" color="var(--qp-wood)" />
+          </div>
+          {(stats as any).recent && (stats as any).recent.length > 0 && (
+            <div className="qp-card mb-6 p-5">
+              <h3 style={{ fontWeight: 600, fontSize: 14, color: 'var(--qp-charcoal)', marginBottom: 10 }}>Recent Activity</h3>
+              <RecentActivity items={(stats as any).recent} />
             </div>
-          ))}
-        </div>
+          )}
+        </>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
