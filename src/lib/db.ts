@@ -106,6 +106,51 @@ function initSqliteSchema(db: any) {
     );
     CREATE INDEX IF NOT EXISTS idx_shipments_status ON shipments(status);
     CREATE INDEX IF NOT EXISTS idx_history_shipment ON shipment_history(shipment_id);
+    CREATE TABLE IF NOT EXISTS inventory_products (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      sku TEXT UNIQUE NOT NULL,
+      category TEXT NOT NULL DEFAULT 'paper',
+      unit TEXT NOT NULL DEFAULT 'reams',
+      current_stock INTEGER NOT NULL DEFAULT 0,
+      min_stock INTEGER NOT NULL DEFAULT 50,
+      safety_stock INTEGER NOT NULL DEFAULT 100,
+      max_stock INTEGER NOT NULL DEFAULT 1000,
+      reorder_quantity INTEGER NOT NULL DEFAULT 500,
+      lead_time_days INTEGER NOT NULL DEFAULT 7,
+      unit_cost REAL NOT NULL DEFAULT 0,
+      warehouse_location TEXT NOT NULL DEFAULT 'Main Warehouse',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS inventory_movements (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id TEXT NOT NULL REFERENCES inventory_products(id),
+      movement_type TEXT NOT NULL CHECK(movement_type IN ('inbound','outbound','adjustment','return')),
+      quantity INTEGER NOT NULL,
+      reference_type TEXT,
+      reference_id TEXT,
+      notes TEXT,
+      performed_by TEXT NOT NULL DEFAULT 'system',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS restock_recommendations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id TEXT NOT NULL REFERENCES inventory_products(id),
+      recommended_quantity INTEGER NOT NULL,
+      urgency TEXT NOT NULL DEFAULT 'medium' CHECK(urgency IN ('critical','high','medium','low')),
+      reason TEXT NOT NULL,
+      days_until_stockout REAL,
+      reorder_point INTEGER NOT NULL,
+      current_stock INTEGER NOT NULL,
+      daily_consumption_rate REAL NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','dismissed','ordered')),
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_inv_movements_product ON inventory_movements(product_id);
+    CREATE INDEX IF NOT EXISTS idx_inv_movements_created ON inventory_movements(created_at);
+    CREATE INDEX IF NOT EXISTS idx_restock_status ON restock_recommendations(status);
   `);
   seedIfEmpty(db);
 }
@@ -144,6 +189,47 @@ function seedIfEmpty(db: any) {
   ih.run('s4', 'in_transit', 'In transit', 12.9100, 77.6300);
   ih.run('s5', 'created', 'Created', 12.9716, 77.5946);
   ih.run('s5', 'delivered', 'Successfully delivered', 12.9299, 77.5831);
+
+  // Seed inventory products
+  const invCount = (db.prepare('SELECT COUNT(*) as c FROM inventory_products').get() as { c: number }).c;
+  if (invCount > 0) return;
+
+  db.exec(`
+    INSERT INTO inventory_products (id,name,sku,category,unit,current_stock,min_stock,safety_stock,max_stock,reorder_quantity,lead_time_days,unit_cost,warehouse_location) VALUES
+    ('prod_001','Quillmont A4 Standard','QP-A4-STD','paper','reams',342,100,150,2000,800,7,4.50,'Scranton Warehouse'),
+    ('prod_002','Quillmont A4 Premium','QP-A4-PREM','paper','reams',89,80,120,1500,600,7,8.20,'Scranton Warehouse'),
+    ('prod_003','Quillmont Legal Paper','QP-LGL-STD','paper','reams',205,60,100,1000,400,10,5.80,'Scranton Warehouse'),
+    ('prod_004','Quillmont Cardstock','QP-CARD-HVY','cardstock','reams',45,30,60,800,350,14,12.40,'Scranton Warehouse'),
+    ('prod_005','Quillmont Envelopes #10','QP-ENV-10','envelopes','boxes',28,25,50,500,250,5,18.90,'Mail Room'),
+    ('prod_006','Quillmont Glossy Photo','QP-PHOTO-GL','specialty','reams',156,40,80,600,300,12,22.00,'Scranton Warehouse'),
+    ('prod_007','Quillmont Recycled Bond','QP-RECY-BND','paper','reams',67,70,120,1200,500,7,5.10,'Scranton Warehouse'),
+    ('prod_008','Quillmont Executive Letterhead','QP-EXEC-LTR','specialty','reams',12,20,40,400,200,10,35.60,'Executive Suite')
+    ON CONFLICT(id) DO NOTHING;
+  `);
+
+  // Seed movement history (last 30 days) for meaningful forecasts
+  db.exec(`
+    INSERT INTO inventory_movements (product_id,movement_type,quantity,reference_type,notes,performed_by,created_at) VALUES
+    ('prod_001','outbound',80,'shipment','Weekly bulk order dispatch','system',datetime('now','-28 days')),
+    ('prod_001','outbound',65,'shipment','Corporate client dispatch','system',datetime('now','-21 days')),
+    ('prod_001','outbound',90,'shipment','Retail chain fulfillment','system',datetime('now','-14 days')),
+    ('prod_001','outbound',75,'shipment','Standard weekly dispatch','system',datetime('now','-7 days')),
+    ('prod_002','outbound',30,'shipment','Premium order batch','system',datetime('now','-25 days')),
+    ('prod_002','outbound',40,'shipment','Design studio order','system',datetime('now','-12 days')),
+    ('prod_002','outbound',35,'shipment','Monthly restock dispatch','system',datetime('now','-3 days')),
+    ('prod_003','outbound',50,'shipment','Legal firm dispatch','system',datetime('now','-20 days')),
+    ('prod_003','outbound',45,'shipment','Government contract','system',datetime('now','-8 days')),
+    ('prod_004','outbound',25,'shipment','Print shop order','system',datetime('now','-15 days')),
+    ('prod_004','outbound',30,'shipment','Marketing agency','system',datetime('now','-5 days')),
+    ('prod_005','outbound',15,'shipment','Office supplies dispatch','system',datetime('now','-18 days')),
+    ('prod_005','outbound',20,'shipment','Corporate stationery','system',datetime('now','-6 days')),
+    ('prod_006','outbound',40,'shipment','Photography studio','system',datetime('now','-22 days')),
+    ('prod_006','outbound',35,'shipment','Marketing materials','system',datetime('now','-9 days')),
+    ('prod_007','outbound',55,'shipment','Eco-friendly client batch','system',datetime('now','-16 days')),
+    ('prod_007','outbound',60,'shipment','Green office supply','system',datetime('now','-4 days')),
+    ('prod_008','outbound',8,'shipment','Executive communications','system',datetime('now','-12 days')),
+    ('prod_008','outbound',10,'shipment','Board meeting materials','system',datetime('now','-3 days'));
+  `);
 }
 
 // ── Neon schema init ──────────────────────────────────────────────────────────
@@ -196,6 +282,59 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
   await adapter.execute('CREATE INDEX IF NOT EXISTS idx_shipments_status ON shipments(status)');
   await adapter.execute('CREATE INDEX IF NOT EXISTS idx_history_shipment ON shipment_history(shipment_id)');
 
+  // Inventory tables
+  await adapter.execute(`
+    CREATE TABLE IF NOT EXISTS inventory_products (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      sku TEXT UNIQUE NOT NULL,
+      category TEXT NOT NULL DEFAULT 'paper',
+      unit TEXT NOT NULL DEFAULT 'reams',
+      current_stock INTEGER NOT NULL DEFAULT 0,
+      min_stock INTEGER NOT NULL DEFAULT 50,
+      safety_stock INTEGER NOT NULL DEFAULT 100,
+      max_stock INTEGER NOT NULL DEFAULT 1000,
+      reorder_quantity INTEGER NOT NULL DEFAULT 500,
+      lead_time_days INTEGER NOT NULL DEFAULT 7,
+      unit_cost DOUBLE PRECISION NOT NULL DEFAULT 0,
+      warehouse_location TEXT NOT NULL DEFAULT 'Main Warehouse',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await adapter.execute(`
+    CREATE TABLE IF NOT EXISTS inventory_movements (
+      id SERIAL PRIMARY KEY,
+      product_id TEXT NOT NULL REFERENCES inventory_products(id),
+      movement_type TEXT NOT NULL CHECK(movement_type IN ('inbound','outbound','adjustment','return')),
+      quantity INTEGER NOT NULL,
+      reference_type TEXT,
+      reference_id TEXT,
+      notes TEXT,
+      performed_by TEXT NOT NULL DEFAULT 'system',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await adapter.execute(`
+    CREATE TABLE IF NOT EXISTS restock_recommendations (
+      id SERIAL PRIMARY KEY,
+      product_id TEXT NOT NULL REFERENCES inventory_products(id),
+      recommended_quantity INTEGER NOT NULL,
+      urgency TEXT NOT NULL DEFAULT 'medium' CHECK(urgency IN ('critical','high','medium','low')),
+      reason TEXT NOT NULL,
+      days_until_stockout DOUBLE PRECISION,
+      reorder_point INTEGER NOT NULL,
+      current_stock INTEGER NOT NULL,
+      daily_consumption_rate DOUBLE PRECISION NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','dismissed','ordered')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await adapter.execute('CREATE INDEX IF NOT EXISTS idx_inv_movements_product ON inventory_movements(product_id)');
+  await adapter.execute('CREATE INDEX IF NOT EXISTS idx_inv_movements_created ON inventory_movements(created_at)');
+  await adapter.execute('CREATE INDEX IF NOT EXISTS idx_restock_status ON restock_recommendations(status)');
+
   const rows = await adapter.query<{ c: string }>('SELECT COUNT(*) as c FROM vehicles');
   if (parseInt(rows[0]?.c ?? '0') > 0) return;
 
@@ -237,6 +376,62 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
   ];
   for (const [sid, status, notes, lat, lng] of history) {
     await adapter.execute('INSERT INTO shipment_history (shipment_id, status, notes, lat, lng) VALUES ($1, $2, $3, $4, $5)', [sid, status, notes, lat, lng]);
+  }
+
+  // Inventory seed
+  const invRows = await adapter.query<{ c: string }>('SELECT COUNT(*) as c FROM inventory_products');
+  if (parseInt(invRows[0]?.c ?? '0') > 0) return;
+
+  const products = [
+    ['prod_001','Quillmont A4 Standard','QP-A4-STD','paper','reams',342,100,150,2000,800,7,4.50,'Scranton Warehouse'],
+    ['prod_002','Quillmont A4 Premium','QP-A4-PREM','paper','reams',89,80,120,1500,600,7,8.20,'Scranton Warehouse'],
+    ['prod_003','Quillmont Legal Paper','QP-LGL-STD','paper','reams',205,60,100,1000,400,10,5.80,'Scranton Warehouse'],
+    ['prod_004','Quillmont Cardstock','QP-CARD-HVY','cardstock','reams',45,30,60,800,350,14,12.40,'Scranton Warehouse'],
+    ['prod_005','Quillmont Envelopes #10','QP-ENV-10','envelopes','boxes',28,25,50,500,250,5,18.90,'Mail Room'],
+    ['prod_006','Quillmont Glossy Photo','QP-PHOTO-GL','specialty','reams',156,40,80,600,300,12,22.00,'Scranton Warehouse'],
+    ['prod_007','Quillmont Recycled Bond','QP-RECY-BND','paper','reams',67,70,120,1200,500,7,5.10,'Scranton Warehouse'],
+    ['prod_008','Quillmont Executive Letterhead','QP-EXEC-LTR','specialty','reams',12,20,40,400,200,10,35.60,'Executive Suite'],
+  ];
+  for (const p of products) {
+    await adapter.execute(
+      `INSERT INTO inventory_products (id,name,sku,category,unit,current_stock,min_stock,safety_stock,max_stock,reorder_quantity,lead_time_days,unit_cost,warehouse_location)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) ON CONFLICT(id) DO NOTHING`,
+      p
+    );
+  }
+
+  // Seed movement history for forecasting
+  const movements: Array<[string, string, number, string, string]> = [
+    ['prod_001','outbound',80,'shipment','Weekly bulk order dispatch'],
+    ['prod_001','outbound',65,'shipment','Corporate client dispatch'],
+    ['prod_001','outbound',90,'shipment','Retail chain fulfillment'],
+    ['prod_001','outbound',75,'shipment','Standard weekly dispatch'],
+    ['prod_002','outbound',30,'shipment','Premium order batch'],
+    ['prod_002','outbound',40,'shipment','Design studio order'],
+    ['prod_002','outbound',35,'shipment','Monthly restock dispatch'],
+    ['prod_003','outbound',50,'shipment','Legal firm dispatch'],
+    ['prod_003','outbound',45,'shipment','Government contract'],
+    ['prod_004','outbound',25,'shipment','Print shop order'],
+    ['prod_004','outbound',30,'shipment','Marketing agency'],
+    ['prod_005','outbound',15,'shipment','Office supplies dispatch'],
+    ['prod_005','outbound',20,'shipment','Corporate stationery'],
+    ['prod_006','outbound',40,'shipment','Photography studio'],
+    ['prod_006','outbound',35,'shipment','Marketing materials'],
+    ['prod_007','outbound',55,'shipment','Eco-friendly client batch'],
+    ['prod_007','outbound',60,'shipment','Green office supply'],
+    ['prod_008','outbound',8,'shipment','Executive communications'],
+    ['prod_008','outbound',10,'shipment','Board meeting materials'],
+  ];
+  const daysAgo = [28,21,14,7,25,12,3,20,8,15,5,18,6,22,9,16,4,12,3];
+  for (let i = 0; i < movements.length; i++) {
+    const [pid, mtype, qty, reftype, notes] = movements[i];
+    const daysBack = daysAgo[i] ?? 10;
+    const ts = new Date(Date.now() - daysBack * 86400000);
+    await adapter.execute(
+      `INSERT INTO inventory_movements (product_id,movement_type,quantity,reference_type,notes,performed_by,created_at)
+       VALUES ($1,$2,$3,$4,$5,'system',$6)`,
+      [pid, mtype, qty, reftype, notes, ts.toISOString()]
+    );
   }
 }
 
