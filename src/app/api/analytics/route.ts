@@ -36,10 +36,10 @@ export async function GET() {
     `);
 
     return NextResponse.json({
-      statusBreakdown: statusBreakdown.rows,
-      priorityBreakdown: priorityBreakdown.rows,
-      deliveryRate: deliveryRate,
-      topRoutes: topRoutes.rows,
+      statusBreakdown,
+      priorityBreakdown,
+      deliveryRate,
+      topRoutes,
     });
   } catch {
     return NextResponse.json({ error: 'Failed to load analytics' }, { status: 500 });

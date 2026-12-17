@@ -37,7 +37,7 @@ export async function GET() {
     type Row = Record<string, unknown>;
 
     const notifications: Notification[] = [
-      ...delayed.rows.map((s: Row) => ({
+      ...delayed.map((s: Row) => ({
         id: `delayed-${s.id}`,
         type: 'delayed' as const,
         message: `Shipment ${s.tracking_number} for ${s.customer_name} is delayed`,
@@ -46,7 +46,7 @@ export async function GET() {
         timestamp: s.updated_at as string,
         read: false,
       })),
-      ...outForDelivery.rows.map((s: Row) => ({
+      ...outForDelivery.map((s: Row) => ({
         id: `ofd-${s.id}`,
         type: 'out_for_delivery' as const,
         message: `${s.tracking_number} is out for delivery to ${s.customer_name}`,
@@ -55,7 +55,7 @@ export async function GET() {
         timestamp: s.updated_at as string,
         read: false,
       })),
-      ...recentlyDelivered.rows.map((s: Row) => ({
+      ...recentlyDelivered.map((s: Row) => ({
         id: `delivered-${s.id}`,
         type: 'delivered' as const,
         message: `${s.tracking_number} successfully delivered to ${s.customer_name}`,
