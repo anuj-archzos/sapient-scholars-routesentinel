@@ -45,3 +45,7 @@ data/*.db
 data/*.db-journal
 data/*.db-shm
 data/*.db-wal
+
+# gh local auth (never commit)
+.gh-credentials
+.config/gh/
