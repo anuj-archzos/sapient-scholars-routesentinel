@@ -9,6 +9,7 @@ import CreateShipmentModal from './CreateShipmentModal';
 import LiveMap from './LiveMap';
 import KpiCard from './KpiCard';
 import RecentActivity from './RecentActivity';
+import SearchFilterBar from './SearchFilterBar';
 
 type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking';
 
@@ -397,20 +398,14 @@ function DispatchSection({ shipments, vehicles, stats, search, setSearch, status
           </div>
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
-        <input
-          type="text" placeholder="Search ID, product, origin, destination..."
-          value={search} onChange={e => setSearch(e.target.value)}
-          style={{ flex: 1, minWidth: 200, padding: '8px 12px', fontSize: 13, border: '1px solid var(--qp-beige-2)', borderRadius: 6, backgroundColor: 'white', outline: 'none' }}
-        />
-        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-          style={{ padding: '8px 12px', fontSize: 13, border: '1px solid var(--qp-beige-2)', borderRadius: 6, backgroundColor: 'white', outline: 'none' }}>
-          <option value="all">All Statuses</option>
-          {['created','confirmed','packed','dispatched','in_transit','out_for_delivery','delivered','delayed','exception'].map(s => (
-            <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
-          ))}
-        </select>
-      </div>
+      <SearchFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        statusFilter={statusFilter}
+        onStatusChange={setStatusFilter}
+        onClear={() => { setSearch(''); setStatusFilter('all'); }}
+        totalResults={shipments.length}
+      />
       {loading ? <p style={{ textAlign: 'center', color: 'var(--qp-charcoal-2)', padding: 32 }}>Loading shipments...</p>
         : <ShipmentTable shipments={shipments} onSelect={onSelect} onStatusUpdate={onStatusUpdate} />}
     </div>
