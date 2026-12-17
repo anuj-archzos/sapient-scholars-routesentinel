@@ -336,7 +336,7 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
   await adapter.execute('CREATE INDEX IF NOT EXISTS idx_restock_status ON restock_recommendations(status)');
 
   const rows = await adapter.query<{ c: string }>('SELECT COUNT(*) as c FROM vehicles');
-  if (parseInt(rows[0]?.c ?? '0') > 0) return;
+  if (parseInt(rows[0]?.c ?? '0') === 0) {
 
   const vehicles = [
     ['v1', 'DM-Truck-01', 'truck', 12.9716, 77.5946],
@@ -377,6 +377,8 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
   for (const [sid, status, notes, lat, lng] of history) {
     await adapter.execute('INSERT INTO shipment_history (shipment_id, status, notes, lat, lng) VALUES ($1, $2, $3, $4, $5)', [sid, status, notes, lat, lng]);
   }
+
+  } // end vehicles seed block
 
   // Inventory seed
   const invRows = await adapter.query<{ c: string }>('SELECT COUNT(*) as c FROM inventory_products');
