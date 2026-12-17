@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'RouteSentinel — Quillmont Paper Co.',
-  description: 'Intelligent Shipment Operations — SAPIENT SCHOLARS Team 11',
+  title: 'RouteSentinel — The Schrute Logistics',
+  description: 'Bears. Beets. Deliveries. — The Schrute Logistics, Team 11',
   icons: { icon: '/assets/branding/favicon.svg' },
 };
 

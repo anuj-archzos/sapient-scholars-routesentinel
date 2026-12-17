@@ -68,7 +68,10 @@ export default function Dashboard() {
       <header style={{ backgroundColor: 'var(--qp-green-dark)', color: 'white', borderBottom: '2px solid var(--qp-green)' }}>
         <div className="max-w-screen-xl mx-auto flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
-            <img src="/assets/branding/quillmont-logo-horizontal-dark.svg" alt="Quillmont Paper Co." style={{ height: 36 }} />
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <img src="/assets/branding/quillmont-logo-horizontal-dark.svg" alt="Quillmont Paper Co." style={{ height: 30 }} />
+              <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', letterSpacing: 1, marginTop: 1 }}>THE SCHRUTE LOGISTICS · Bears. Beets. Deliveries.</span>
+            </div>
           </div>
           <div className="hidden md:flex items-center gap-1">
             {NAV.map(n => (
@@ -156,7 +159,8 @@ function ReceptionSection({ stats, loading, onNavigate }: { stats: DashboardStat
           <h1 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 26, color: 'var(--qp-green-dark)', marginBottom: 4 }}>
             Welcome to Quillmont Paper Co.
           </h1>
-          <p style={{ color: 'var(--qp-charcoal-2)', fontSize: 14 }}>Scranton Branch — RouteSentinel Operations Platform</p>
+          <p style={{ color: 'var(--qp-charcoal-2)', fontSize: 14 }}>Scranton Branch — RouteSentinel by <strong>The Schrute Logistics</strong></p>
+          <p style={{ color: 'var(--qp-charcoal-2)', fontSize: 12, marginTop: 2, fontStyle: 'italic' }}>Bears. Beets. Deliveries.</p>
         </div>
       </div>
 
