@@ -10,6 +10,7 @@ import LiveMap from './LiveMap';
 import KpiCard from './KpiCard';
 import RecentActivity from './RecentActivity';
 import SearchFilterBar from './SearchFilterBar';
+import AnalyticsPanel from './AnalyticsPanel';
 
 type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking';
 
@@ -294,6 +295,7 @@ function ConferenceSection({ stats, shipments }: { stats: DashboardStats | null;
         <img src="/assets/office/conference-room/conference-room-whiteboard.svg" alt="Conference Room" className="scene-hero" />
         <div className="p-4"><h2 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 20, color: 'var(--qp-green-dark)' }}>Conference Room — Performance Analytics</h2></div>
       </div>
+      <AnalyticsPanel />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="qp-card p-5">
           <h3 style={{ fontWeight: 600, marginBottom: 12 }}>Shipments by Status</h3>
