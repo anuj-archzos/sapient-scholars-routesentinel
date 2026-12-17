@@ -21,15 +21,15 @@ function createNeonAdapter(): DbAdapter {
 
   return {
     async query<T = Row>(queryStr: string, params: unknown[] = []): Promise<T[]> {
-      const rows = await sql(queryStr, params);
+      const rows = await sql.query(queryStr, params);
       return rows as T[];
     },
     async queryOne<T = Row>(queryStr: string, params: unknown[] = []): Promise<T | null> {
-      const rows = await sql(queryStr, params);
+      const rows = await sql.query(queryStr, params);
       return (rows[0] as T) ?? null;
     },
     async execute(queryStr: string, params: unknown[] = []): Promise<void> {
-      await sql(queryStr, params);
+      await sql.query(queryStr, params);
     },
   };
 }
