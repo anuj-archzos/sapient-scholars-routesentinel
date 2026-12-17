@@ -165,7 +165,7 @@ function ReceptionSection({ stats, loading, onNavigate }: { stats: DashboardStat
           <h1 style={{ fontFamily: 'var(--qp-font-display)', fontSize: 26, color: 'var(--qp-green-dark)', marginBottom: 4 }}>
             Welcome to Quillmont Paper Co.
           </h1>
-          <p style={{ color: 'var(--qp-charcoal-2)', fontSize: 14 }}>Scranton Branch — RouteSentinel by <strong>The Schrute Logistics</strong></p>
+          <p style={{ color: 'var(--qp-charcoal-2)', fontSize: 14 }}>Quillmont Paper Co. — Scranton Branch · <strong>The Schrute Logistics</strong></p>
           <p style={{ color: 'var(--qp-charcoal-2)', fontSize: 12, marginTop: 2, fontStyle: 'italic' }}>Bears. Beets. Deliveries.</p>
         </div>
       </div>
