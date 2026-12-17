@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { getMergedPRs, getAllCommits } from '@/lib/github';
 import { LOGIN_MAP } from '@/lib/team';
