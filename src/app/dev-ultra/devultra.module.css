@@ -352,6 +352,182 @@
   font-weight: 600;
 }
 
+/* ── Insights panel ─────────────────────────── */
+.insightsPanel {
+  width: 300px;
+  flex-shrink: 0;
+  background: #252526;
+  border-left: 1px solid #3c3c3c;
+  overflow-y: auto;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 0.75rem;
+  color: #cccccc;
+  display: flex;
+  flex-direction: column;
+}
+
+.insightsPanelHeader {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: #bbbbbb;
+  font-weight: 700;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #3c3c3c;
+  user-select: none;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.insightsBadge {
+  display: inline-block;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  text-transform: uppercase;
+}
+
+.insightsBadgeCp1 {
+  background: #1a3a1a;
+  color: #7FC87A;
+  border: 1px solid #3a5a3a;
+}
+
+.insightsBadgeCp2 {
+  background: #1a2a3a;
+  color: #60A5FA;
+  border: 1px solid #2a4a6a;
+}
+
+.insightsBadgeBoth {
+  background: #2a1a3a;
+  color: #c084fc;
+  border: 1px solid #4a2a6a;
+}
+
+.insightsBadgeInfra {
+  background: #2a2a1a;
+  color: #fbbf24;
+  border: 1px solid #4a4a1a;
+}
+
+.insightsBody {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.insightsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.insightsSectionLabel {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #858585;
+  font-weight: 700;
+}
+
+.insightsPurpose {
+  font-size: 0.75rem;
+  color: #d4d4d4;
+  line-height: 1.5;
+}
+
+.insightsPill {
+  display: inline-block;
+  font-size: 0.65rem;
+  background: #2d2d2d;
+  color: #9cdcfe;
+  border: 1px solid #3c3c3c;
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+  margin: 0.1rem 0.15rem 0.1rem 0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.insightsApiPill {
+  display: inline-block;
+  font-size: 0.65rem;
+  background: #1a2a1a;
+  color: #7FC87A;
+  border: 1px solid #2a4a2a;
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+  margin: 0.1rem 0.15rem 0.1rem 0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.insightsDecision {
+  font-size: 0.7rem;
+  color: #aaaaaa;
+  line-height: 1.45;
+  padding-left: 0.6rem;
+  border-left: 2px solid #3c3c3c;
+  margin-bottom: 0.3rem;
+}
+
+.insightsContributor {
+  font-size: 0.7rem;
+  color: #ce9178;
+}
+
+.insightsDivider {
+  border: none;
+  border-top: 1px solid #3c3c3c;
+  margin: 0;
+}
+
+.insightsEmpty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: #3c3c3c;
+  font-size: 0.75rem;
+  text-align: center;
+  padding: 2rem;
+}
+
+/* insights toggle in top bar */
+.insightsToggle {
+  margin-left: auto;
+  padding: 0 0.75rem;
+  font-size: 0.65rem;
+  color: #969696;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-left: 1px solid #252526;
+  transition: color 0.1s, background 0.1s;
+  letter-spacing: 0.05em;
+}
+
+.insightsToggle:hover {
+  color: #cccccc;
+  background: #2a2d2e;
+}
+
+.insightsToggleActive {
+  color: #4ec9b0;
+}
+
 /* ── Loading / status ───────────────────────── */
 .statusBar {
   height: 22px;

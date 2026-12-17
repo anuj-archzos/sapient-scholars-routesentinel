@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { getFolderMeta } from '@/lib/devlens/folderMeta';
+import { getFileInsight, type FileInsight } from '@/lib/devlens/fileInsights';
 import styles from './devultra.module.css';
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -19,6 +20,116 @@ interface OpenTab {
 }
 
 type ActiveView = 'file' | 'arch';
+
+function cpBadgeClass(cp: FileInsight['checkpoint'], s: typeof styles): string {
+  if (cp === 'cp1') return `${s.insightsBadge} ${s.insightsBadgeCp1}`;
+  if (cp === 'cp2') return `${s.insightsBadge} ${s.insightsBadgeCp2}`;
+  if (cp === 'both') return `${s.insightsBadge} ${s.insightsBadgeBoth}`;
+  return `${s.insightsBadge} ${s.insightsBadgeInfra}`;
+}
+
+function cpLabel(cp: FileInsight['checkpoint']): string {
+  if (cp === 'cp1') return 'CP1';
+  if (cp === 'cp2') return 'CP2';
+  if (cp === 'both') return 'CP1+2';
+  return 'INFRA';
+}
+
+function InsightsPanel({ path, styles: s }: { path: string | null; styles: typeof styles }) {
+  if (!path || path === '__arch__') {
+    return (
+      <div className={s.insightsPanel}>
+        <div className={s.insightsPanelHeader}>Insights</div>
+        <div className={s.insightsEmpty}>
+          <div style={{ fontSize: '1.5rem', opacity: 0.3 }}>𝑖</div>
+          <div>Open a file to see insights</div>
+        </div>
+      </div>
+    );
+  }
+
+  const insight = getFileInsight(path);
+
+  if (!insight) {
+    return (
+      <div className={s.insightsPanel}>
+        <div className={s.insightsPanelHeader}>Insights</div>
+        <div className={s.insightsEmpty}>
+          <div style={{ fontSize: '1.5rem', opacity: 0.3 }}>·</div>
+          <div>No metadata for this file yet</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={s.insightsPanel}>
+      <div className={s.insightsPanelHeader}>
+        <span>File Insights</span>
+        <span className={cpBadgeClass(insight.checkpoint, s)}>{cpLabel(insight.checkpoint)}</span>
+      </div>
+      <div className={s.insightsBody}>
+
+        <div className={s.insightsSection}>
+          <div className={s.insightsSectionLabel}>Purpose</div>
+          <div className={s.insightsPurpose}>{insight.purpose}</div>
+        </div>
+
+        <hr className={s.insightsDivider} />
+
+        <div className={s.insightsSection}>
+          <div className={s.insightsSectionLabel}>Tech / Patterns</div>
+          <div>
+            {insight.tech.map(t => (
+              <span key={t} className={s.insightsPill}>{t}</span>
+            ))}
+          </div>
+        </div>
+
+        {insight.apis && insight.apis.length > 0 && (
+          <>
+            <hr className={s.insightsDivider} />
+            <div className={s.insightsSection}>
+              <div className={s.insightsSectionLabel}>API Endpoints</div>
+              <div>
+                {insight.apis.map(a => (
+                  <span key={a} className={s.insightsApiPill}>{a}</span>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {insight.decisions && insight.decisions.length > 0 && (
+          <>
+            <hr className={s.insightsDivider} />
+            <div className={s.insightsSection}>
+              <div className={s.insightsSectionLabel}>Design Decisions</div>
+              {insight.decisions.map((d, i) => (
+                <div key={i} className={s.insightsDecision}>{d}</div>
+              ))}
+            </div>
+          </>
+        )}
+
+        <hr className={s.insightsDivider} />
+
+        <div className={s.insightsSection}>
+          <div className={s.insightsSectionLabel}>Contributor</div>
+          <div className={s.insightsContributor}>{insight.contributor}</div>
+        </div>
+
+        {insight.lines && (
+          <div className={s.insightsSection}>
+            <div className={s.insightsSectionLabel}>~Lines</div>
+            <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', color: '#858585' }}>{insight.lines}</div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
 
 // ── Syntax Highlighter ────────────────────────────────────────────────────
 
@@ -377,6 +488,7 @@ export default function DevUltraClient() {
   const [loading, setLoading] = useState(false);
   const [treeLoading, setTreeLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState('Loading workspace...');
+  const [showInsights, setShowInsights] = useState(true);
 
   useEffect(() => {
     fetch('/api/dev-ultra/files')
@@ -507,6 +619,13 @@ export default function DevUltraClient() {
             </button>
           ))}
         </div>
+        <button
+          className={`${styles.insightsToggle} ${showInsights ? styles.insightsToggleActive : ''}`}
+          onClick={() => setShowInsights(v => !v)}
+          title="Toggle file insights panel"
+        >
+          𝑖 Insights
+        </button>
       </div>
 
       {/* Body */}
@@ -568,6 +687,9 @@ export default function DevUltraClient() {
               </div>
             ) : null}
           </div>
+        )}
+        {showInsights && (
+          <InsightsPanel path={activeTab} styles={styles} />
         )}
       </div>
 
