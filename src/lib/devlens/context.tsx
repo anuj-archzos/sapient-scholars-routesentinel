@@ -1,12 +1,19 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { TOURS } from './tours';
 
 interface DevLensContextType {
   enabled: boolean;
   toggle: () => void;
   activeEntry: string | null;
   setActiveEntry: (id: string | null) => void;
+  tourMode: 'cp1' | 'cp2' | null;
+  tourStep: number;
+  startTour: (mode: 'cp1' | 'cp2') => void;
+  nextTourStep: () => void;
+  prevTourStep: () => void;
+  endTour: () => void;
 }
 
 const DevLensContext = createContext<DevLensContextType>({
@@ -14,11 +21,19 @@ const DevLensContext = createContext<DevLensContextType>({
   toggle: () => {},
   activeEntry: null,
   setActiveEntry: () => {},
+  tourMode: null,
+  tourStep: 0,
+  startTour: () => {},
+  nextTourStep: () => {},
+  prevTourStep: () => {},
+  endTour: () => {},
 });
 
 export function DevLensProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false);
   const [activeEntry, setActiveEntry] = useState<string | null>(null);
+  const [tourMode, setTourMode] = useState<'cp1' | 'cp2' | null>(null);
+  const [tourStep, setTourStep] = useState(0);
 
   useEffect(() => {
     const stored = localStorage.getItem('devlens_enabled');
@@ -34,8 +49,37 @@ export function DevLensProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const startTour = useCallback((mode: 'cp1' | 'cp2') => {
+    setTourMode(mode);
+    setTourStep(0);
+    setActiveEntry(null);
+  }, []);
+
+  const nextTourStep = useCallback(() => {
+    if (!tourMode) return;
+    const total = TOURS[tourMode].steps.length;
+    if (tourStep >= total - 1) {
+      setTourMode(null);
+      setTourStep(0);
+    } else {
+      setTourStep(s => s + 1);
+    }
+  }, [tourMode, tourStep]);
+
+  const prevTourStep = useCallback(() => {
+    setTourStep(s => Math.max(0, s - 1));
+  }, []);
+
+  const endTour = useCallback(() => {
+    setTourMode(null);
+    setTourStep(0);
+  }, []);
+
   return (
-    <DevLensContext.Provider value={{ enabled, toggle, activeEntry, setActiveEntry }}>
+    <DevLensContext.Provider value={{
+      enabled, toggle, activeEntry, setActiveEntry,
+      tourMode, tourStep, startTour, nextTourStep, prevTourStep, endTour,
+    }}>
       {children}
     </DevLensContext.Provider>
   );

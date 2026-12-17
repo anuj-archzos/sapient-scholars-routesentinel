@@ -15,6 +15,9 @@ const PUBLIC_PREFIXES = [
   '/assets',
   '/team',
   '/docs',
+  '/dev-ultra',
+  '/api/dev-ultra/',
+  '/judges',
 ];
 
 export async function middleware(request: NextRequest) {

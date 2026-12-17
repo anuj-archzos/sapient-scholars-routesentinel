@@ -15,6 +15,7 @@ import NotificationBell from './NotificationBell';
 import LogoutButton from './LogoutButton';
 import StockroomSection from './inventory/StockroomSection';
 import Link from 'next/link';
+import { useDevLens } from '@/lib/devlens/context';
 
 type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking' | 'stockroom';
 
@@ -30,6 +31,7 @@ const NAV: { id: Section; label: string; icon: string; desc: string; emoji: stri
 ];
 
 export default function Dashboard() {
+  const { startTour } = useDevLens();
   const [section, setSection] = useState<Section>('reception');
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -40,6 +42,16 @@ export default function Dashboard() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Listen for tour navigation events
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const section = (e as CustomEvent<{ section: string }>).detail.section;
+      if (section) setSection(section as Section);
+    };
+    window.addEventListener('devlens:navigate', handler);
+    return () => window.removeEventListener('devlens:navigate', handler);
+  }, []);
 
   const fetchData = useCallback(async () => {
     const params = new URLSearchParams();
@@ -74,12 +86,42 @@ export default function Dashboard() {
       <header style={{ backgroundColor: 'var(--qp-green-dark)', color: 'white', position: 'sticky', top: 0, zIndex: 50 }}>
         {/* Row 1: Brand + utility actions */}
         <div className="max-w-screen-xl mx-auto flex items-center px-4 py-2.5 gap-3">
-          <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+          <button
+            onClick={() => setSection('reception')}
+            style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, background: 'none', border: 'none', cursor: 'pointer', padding: 0, textAlign: 'left' }}
+            title="Go to Home"
+          >
             <img src="/assets/branding/quillmont-logo-horizontal-dark.svg" alt="Quillmont Paper Co." style={{ height: 26 }} />
             <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.08em', marginTop: 1 }}>
               THE SCHRUTE LOGISTICS · Bears. Beets. Deliveries.
             </span>
+          </button>
+          {/* Tour buttons */}
+          <div className="hidden md:flex items-center gap-1">
+            <button
+              onClick={() => startTour('cp1')}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 6,
+                fontSize: 11, color: '#fff', cursor: 'pointer', fontWeight: 700,
+                background: 'rgba(127,200,122,0.25)', border: '1px solid rgba(127,200,122,0.5)',
+              }}
+              title="Guided tour of Checkpoint 1"
+            >
+              CP1 Tour
+            </button>
+            <button
+              onClick={() => startTour('cp2')}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 6,
+                fontSize: 11, color: '#fff', cursor: 'pointer', fontWeight: 700,
+                background: 'rgba(96,165,250,0.25)', border: '1px solid rgba(96,165,250,0.5)',
+              }}
+              title="Guided tour of Checkpoint 2"
+            >
+              CP2 Tour
+            </button>
           </div>
+
           {/* Utility links — desktop */}
           <div className="hidden md:flex items-center gap-1">
             <Link href="/team" style={{
@@ -99,7 +141,7 @@ export default function Dashboard() {
               <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               About
             </Link>
-            <Link href="/settings" style={{
+            <Link href="/settings" data-tour="settings-link" style={{
               display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 6,
               fontSize: 12, color: 'rgba(255,255,255,0.8)', textDecoration: 'none', fontWeight: 500,
               background: 'rgba(255,255,255,0.08)',
@@ -109,8 +151,8 @@ export default function Dashboard() {
             </Link>
           </div>
           <div className="flex items-center gap-1.5">
-            <NotificationBell />
-            <LogoutButton />
+            <span data-tour="notification-bell"><NotificationBell /></span>
+            <span data-tour="logout-btn"><LogoutButton /></span>
           </div>
           {/* Mobile hamburger */}
           <button className="md:hidden text-white p-1" onClick={() => setMobileNavOpen(o => !o)}>
@@ -120,7 +162,7 @@ export default function Dashboard() {
 
         {/* Row 2: Section tab bar — desktop */}
         <div className="hidden md:block" style={{ borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-          <div className="max-w-screen-xl mx-auto flex items-center px-4 gap-0.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+          <div data-tour="nav-tabs" className="max-w-screen-xl mx-auto flex items-center px-4 gap-0.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
             {NAV.map(n => (
               <button
                 key={n.id}
@@ -225,7 +267,7 @@ function ReceptionSection({ stats, loading, onNavigate }: { stats: DashboardStat
 
       {stats && !loading && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+          <div data-tour="kpi-cards" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
             <KpiCard value={stats.total ?? 0} label="Total Shipments" icon="/assets/icons/clipboard.svg" color="var(--qp-charcoal)" />
             <KpiCard value={stats.active ?? 0} label="Active" icon="/assets/icons/truck.svg" color="var(--qp-blue)" trend="neutral" />
             <KpiCard value={stats.in_transit ?? 0} label="In Transit" icon="/assets/icons/route.svg" color="var(--qp-mustard)" trend="up" />
@@ -471,7 +513,7 @@ function DispatchSection({ shipments, vehicles, stats, search, setSearch, status
         totalResults={shipments.length}
       />
       {loading ? <p style={{ textAlign: 'center', color: 'var(--qp-charcoal-2)', padding: 32 }}>Loading shipments...</p>
-        : <ShipmentTable shipments={shipments} onSelect={onSelect} onStatusUpdate={onStatusUpdate} />}
+        : <div data-tour="shipment-table"><ShipmentTable shipments={shipments} onSelect={onSelect} onStatusUpdate={onStatusUpdate} /></div>}
     </div>
   );
 }

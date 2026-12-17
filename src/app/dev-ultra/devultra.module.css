@@ -1,0 +1,381 @@
+/* Dev-Ultra editor pane — VS Code Dark+ vibes */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: #1e1e1e;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+/* ── Top bar ─────────────────────────────────── */
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: #323233;
+  border-bottom: 1px solid #252526;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0;
+}
+
+.topBarTitle {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  color: #4ec94e;
+  font-weight: 700;
+  padding: 0 1rem;
+  border-right: 1px solid #3c3c3c;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.tabBar {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  overflow: hidden;
+  flex: 1;
+}
+
+.tab {
+  padding: 0 1rem;
+  font-size: 0.75rem;
+  color: #969696;
+  border: none;
+  background: transparent;
+  border-right: 1px solid #252526;
+  cursor: pointer;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.1s, background 0.1s;
+}
+
+.tab:hover {
+  color: #cccccc;
+  background: #2a2d2e;
+}
+
+.tabActive {
+  color: #ffffff;
+  background: #1e1e1e;
+  border-top: 1px solid #0078d4;
+  position: relative;
+}
+
+.tabClose {
+  margin-left: 0.5rem;
+  opacity: 0.5;
+  font-size: 0.7rem;
+}
+
+.tabClose:hover {
+  opacity: 1;
+}
+
+/* ── Body ─────────────────────────────────── */
+.body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Sidebar ─────────────────────────────────── */
+.sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background: #252526;
+  border-right: 1px solid #3c3c3c;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebarHeader {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: #bbbbbb;
+  font-weight: 700;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #3c3c3c;
+  user-select: none;
+  text-transform: uppercase;
+}
+
+.treeItem {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0;
+  font-size: 0.8rem;
+  color: #cccccc;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.1s;
+  position: relative;
+}
+
+.treeItem:hover {
+  background: #2a2d2e;
+  color: #ffffff;
+}
+
+.treeItemActive {
+  background: #094771;
+  color: #ffffff;
+}
+
+.treeItemActive:hover {
+  background: #094771;
+}
+
+.treeItemDir {
+  color: #e8c39e;
+}
+
+.treeIcon {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+}
+
+.treeTooltip {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #3c3c3c;
+  color: #cccccc;
+  font-size: 0.7rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 3px;
+  white-space: normal;
+  max-width: 220px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 10;
+  line-height: 1.4;
+}
+
+.treeItem:hover .treeTooltip {
+  opacity: 1;
+}
+
+/* ── Editor ─────────────────────────────────── */
+.editor {
+  flex: 1;
+  overflow: auto;
+  background: #1e1e1e;
+  position: relative;
+}
+
+.editorEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #3c3c3c;
+  font-size: 0.85rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  user-select: none;
+}
+
+.editorEmptyLogo {
+  font-size: 2rem;
+  opacity: 0.3;
+}
+
+.codeWrapper {
+  display: flex;
+  min-height: 100%;
+}
+
+.lineNumbers {
+  flex-shrink: 0;
+  background: #1e1e1e;
+  color: #858585;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  padding: 1rem 0.75rem 1rem 1rem;
+  text-align: right;
+  user-select: none;
+  border-right: 1px solid #2d2d2d;
+  min-width: 3rem;
+}
+
+.codeContent {
+  flex: 1;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #d4d4d4;
+  padding: 1rem 1.5rem;
+  margin: 0;
+  white-space: pre;
+  overflow-x: auto;
+  background: transparent;
+}
+
+/* ── Syntax token colors ─────────────────────── */
+.codeContent :global(.tok-keyword) { color: #569cd6; }
+.codeContent :global(.tok-string)  { color: #ce9178; }
+.codeContent :global(.tok-comment) { color: #6a9955; font-style: italic; }
+.codeContent :global(.tok-number)  { color: #b5cea8; }
+.codeContent :global(.tok-type)    { color: #4ec9b0; }
+.codeContent :global(.tok-builtin) { color: #dcdcaa; }
+.codeContent :global(.tok-jsx-tag) { color: #4ec9b0; }
+.codeContent :global(.tok-attr)    { color: #9cdcfe; }
+.codeContent :global(.tok-op)      { color: #d4d4d4; }
+
+/* ── Architecture / Markdown pane ───────────── */
+.archPane {
+  flex: 1;
+  overflow: auto;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  padding: 2rem 2.5rem;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.archPane h1 {
+  color: #cccccc;
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.archPane h2 {
+  color: #cccccc;
+  font-size: 1.1rem;
+  margin: 1.75rem 0 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.archPane h3 {
+  color: #aaaaaa;
+  font-size: 0.95rem;
+  margin: 1.25rem 0 0.4rem;
+}
+
+.archPane p {
+  margin: 0 0 0.75rem;
+}
+
+.archPane blockquote {
+  border-left: 3px solid #3c3c3c;
+  color: #969696;
+  margin: 0.75rem 0;
+  padding-left: 1rem;
+  font-style: italic;
+}
+
+.archPane pre {
+  background: #252526;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.75rem;
+  color: #ce9178;
+  margin: 0.75rem 0;
+  line-height: 1.5;
+}
+
+.archPane code {
+  background: #252526;
+  border-radius: 3px;
+  padding: 0.1em 0.35em;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.85em;
+  color: #ce9178;
+}
+
+.archPane pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.archPane table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75rem 0;
+  font-size: 0.8rem;
+}
+
+.archPane th {
+  background: #2d2d2d;
+  color: #cccccc;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #3c3c3c;
+  text-align: left;
+}
+
+.archPane td {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #3c3c3c;
+  color: #cccccc;
+}
+
+.archPane tr:nth-child(even) td {
+  background: #252526;
+}
+
+.archPane ul, .archPane ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.archPane li {
+  margin-bottom: 0.25rem;
+}
+
+.archPane strong {
+  color: #cccccc;
+  font-weight: 600;
+}
+
+/* ── Loading / status ───────────────────────── */
+.statusBar {
+  height: 22px;
+  background: #007acc;
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  font-size: 0.65rem;
+  color: #ffffff;
+  gap: 1rem;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
