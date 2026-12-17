@@ -3,51 +3,61 @@ import { getDb } from '@/lib/db';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const db = getDb();
+    const db = await getDb();
     const { id } = await params;
-    const shipment = db.prepare(`
-      SELECT s.*, v.name as vehicle_name
-      FROM shipments s LEFT JOIN vehicles v ON s.vehicle_id = v.id
-      WHERE s.id = ? OR s.tracking_number = ?
-    `).get(id, id);
-
+    const shipment = await db.queryOne(
+      `SELECT s.*, v.name as vehicle_name FROM shipments s LEFT JOIN vehicles v ON s.vehicle_id = v.id WHERE s.id = $1 OR s.tracking_number = $2`,
+      [id, id]
+    );
     if (!shipment) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-    const history = db.prepare('SELECT * FROM shipment_history WHERE shipment_id = ? ORDER BY created_at DESC').all((shipment as Record<string, unknown>).id as string);
+    const history = await db.query(
+      'SELECT * FROM shipment_history WHERE shipment_id = $1 ORDER BY created_at DESC',
+      [(shipment as any).id]
+    );
     return NextResponse.json({ ...(shipment as object), history });
-  } catch {
+  } catch (e) {
+    console.error(e);
     return NextResponse.json({ error: 'Failed to fetch shipment' }, { status: 500 });
   }
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const db = getDb();
+    const db = await getDb();
     const { id } = await params;
     const body = await req.json();
     const { status, notes, lat, lng, vehicle_id } = body;
 
-    const shipment = db.prepare('SELECT * FROM shipments WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+    const shipment = await db.queryOne('SELECT * FROM shipments WHERE id = $1', [id]) as any;
     if (!shipment) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-    const updates: string[] = ["updated_at = datetime('now')"];
-    const values: (string | number | null)[] = [];
+    const updates: string[] = ['updated_at = NOW()'];
+    const values: unknown[] = [];
+    let idx = 1;
 
-    if (status) { updates.push('status = ?'); values.push(status); }
-    if (lat !== undefined) { updates.push('current_lat = ?'); values.push(lat); }
-    if (lng !== undefined) { updates.push('current_lng = ?'); values.push(lng); }
-    if (vehicle_id !== undefined) { updates.push('vehicle_id = ?'); values.push(vehicle_id); }
-
+    if (status) { updates.push(`status = $${idx++}`); values.push(status); }
+    if (lat !== undefined) { updates.push(`current_lat = $${idx++}`); values.push(lat); }
+    if (lng !== undefined) { updates.push(`current_lng = $${idx++}`); values.push(lng); }
+    if (vehicle_id !== undefined) { updates.push(`vehicle_id = $${idx++}`); values.push(vehicle_id); }
     values.push(id);
-    db.prepare(`UPDATE shipments SET ${updates.join(', ')} WHERE id = ?`).run(...values);
+
+    await db.execute(`UPDATE shipments SET ${updates.join(', ')} WHERE id = $${idx}`, values);
 
     if (status) {
-      db.prepare('INSERT INTO shipment_history (shipment_id, status, notes, lat, lng) VALUES (?, ?, ?, ?, ?)').run(id, status, notes || null, lat !== undefined ? lat : (shipment.current_lat as number | null), lng !== undefined ? lng : (shipment.current_lng as number | null));
+      await db.execute(
+        'INSERT INTO shipment_history (shipment_id, status, notes, lat, lng) VALUES ($1, $2, $3, $4, $5)',
+        [id, status, notes || null, lat ?? shipment.current_lat, lng ?? shipment.current_lng]
+      );
     }
 
-    const updated = db.prepare('SELECT s.*, v.name as vehicle_name FROM shipments s LEFT JOIN vehicles v ON s.vehicle_id = v.id WHERE s.id = ?').get(id);
+    const updated = await db.queryOne(
+      'SELECT s.*, v.name as vehicle_name FROM shipments s LEFT JOIN vehicles v ON s.vehicle_id = v.id WHERE s.id = $1',
+      [id]
+    );
     return NextResponse.json(updated);
-  } catch {
+  } catch (e) {
+    console.error(e);
     return NextResponse.json({ error: 'Failed to update shipment' }, { status: 500 });
   }
 }

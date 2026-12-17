@@ -3,10 +3,11 @@ import { getDb } from '@/lib/db';
 
 export async function GET() {
   try {
-    const db = getDb();
-    const vehicles = db.prepare('SELECT * FROM vehicles ORDER BY name').all();
+    const db = await getDb();
+    const vehicles = await db.query('SELECT * FROM vehicles ORDER BY name');
     return NextResponse.json(vehicles);
-  } catch {
+  } catch (e) {
+    console.error(e);
     return NextResponse.json({ error: 'Failed to fetch vehicles' }, { status: 500 });
   }
 }
