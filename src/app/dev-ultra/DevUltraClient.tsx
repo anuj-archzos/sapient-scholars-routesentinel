@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { getFolderMeta } from '@/lib/devlens/folderMeta';
 import { getFileInsight, type FileInsight } from '@/lib/devlens/fileInsights';
 import styles from './devultra.module.css';
@@ -349,8 +349,13 @@ function renderMarkdown(md: string): string {
 
     if (inCode) {
       if (line.trimStart().startsWith('```')) {
-        const escaped = codeLines.map(escHtml).join('\n');
-        out.push(`<pre><code class="lang-${escHtml(codeLang)}">${escaped}</code></pre>`);
+        if (codeLang === 'mermaid') {
+          const encoded = encodeURIComponent(codeLines.join('\n'));
+          out.push(`<div class="mermaid-block" data-code="${encoded}"><div class="mermaid-loading">Rendering diagram…</div></div>`);
+        } else {
+          const escaped = codeLines.map(escHtml).join('\n');
+          out.push(`<pre><code class="lang-${escHtml(codeLang)}">${escaped}</code></pre>`);
+        }
         codeLines = [];
         codeLang = '';
         inCode = false;
@@ -487,6 +492,7 @@ export default function DevUltraClient() {
   const [archContent, setArchContent] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [treeLoading, setTreeLoading] = useState(true);
+  const archRef = useRef<HTMLDivElement>(null);
   const [statusMsg, setStatusMsg] = useState('Loading workspace...');
   const [showInsights, setShowInsights] = useState(true);
 
@@ -503,6 +509,47 @@ export default function DevUltraClient() {
         setStatusMsg('Failed to load file tree');
       });
   }, []);
+
+  // Render Mermaid diagrams after arch content loads
+  useEffect(() => {
+    if (!archContent || !archRef.current) return;
+    const blocks = archRef.current.querySelectorAll<HTMLDivElement>('.mermaid-block');
+    if (!blocks.length) return;
+    import('mermaid').then(({ default: mermaid }) => {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'dark',
+        themeVariables: {
+          primaryColor: '#3F5A40',
+          primaryTextColor: '#d4d4d4',
+          primaryBorderColor: '#4ec9b0',
+          lineColor: '#7FC87A',
+          secondaryColor: '#252526',
+          tertiaryColor: '#1e1e1e',
+          background: '#1e1e1e',
+          mainBkg: '#252526',
+          nodeBorder: '#4ec9b0',
+          clusterBkg: '#2d2d2d',
+          titleColor: '#cccccc',
+          edgeLabelBackground: '#1e1e1e',
+          fontFamily: 'Helvetica Neue, Helvetica, Arial, sans-serif',
+          fontSize: '13px',
+        },
+      });
+      let idx = 0;
+      blocks.forEach(block => {
+        const encoded = block.getAttribute('data-code');
+        if (!encoded) return;
+        const code = decodeURIComponent(encoded);
+        const id = `mermaid-${Date.now()}-${idx++}`;
+        mermaid.render(id, code).then(({ svg }) => {
+          block.innerHTML = svg;
+        }).catch(() => {
+          block.innerHTML = `<pre style="color:#ce9178;font-size:0.75rem;white-space:pre-wrap">${escHtml(code)}</pre>`;
+        });
+      });
+    });
+  }, [archContent]);
 
   const openFile = useCallback(async (path: string, name: string) => {
     setActiveView('file');
@@ -650,7 +697,7 @@ export default function DevUltraClient() {
 
         {/* Main pane */}
         {activeView === 'arch' && activeTab === '__arch__' ? (
-          <div className={styles.archPane}>
+          <div className={styles.archPane} ref={archRef}>
             {loading ? (
               <div style={{ color: '#585858', fontStyle: 'italic' }}>Loading ARCHITECTURE.md...</div>
             ) : archContent ? (

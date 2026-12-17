@@ -499,6 +499,29 @@
   padding: 2rem;
 }
 
+/* ── Mermaid diagram blocks ─────────────────── */
+.archPane :global(.mermaid-block) {
+  background: #1a1a1a;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  padding: 1.5rem;
+  margin: 1rem 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.archPane :global(.mermaid-block svg) {
+  max-width: 100%;
+  height: auto;
+}
+
+.archPane :global(.mermaid-loading) {
+  color: #585858;
+  font-style: italic;
+  font-size: 0.75rem;
+  padding: 1rem;
+}
+
 /* insights toggle in top bar */
 .insightsToggle {
   margin-left: auto;
