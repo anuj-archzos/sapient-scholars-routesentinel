@@ -1,4 +1,7 @@
-# RouteSentinel — System Architecture
+# The Schrute Logistics — System Architecture
+
+> EXCEPTIONS 2026 — Path 04 · Sapient Scholars, Team 11
+> Two-checkpoint logistics and inventory intelligence platform for Quillmont Paper Co.
 
 ## System Overview
 
@@ -7,10 +10,12 @@ graph TB
     subgraph Client["Browser / Mobile"]
         UI[Next.js React App]
         Map[MapLibre GL Map]
+        Auth[Auth Middleware<br>JWT + Cookies]
     end
 
     subgraph Server["Vercel Edge / Node.js"]
-        API[API Routes<br>/api/shipments<br>/api/vehicles<br>/api/stats<br>/api/analytics<br>/api/notifications<br>/api/simulate]
+        Middleware[Next.js Middleware<br>Route Protection]
+        API[API Routes<br>/api/shipments, /api/vehicles<br>/api/stats, /api/analytics<br>/api/notifications<br>/api/inventory, /api/auth<br>/api/admin/users]
         DBAdapter[DB Adapter<br>src/lib/db.ts]
     end
 
@@ -174,3 +179,145 @@ The SQLite adapter normalises PostgreSQL syntax before execution:
 - `::int`, `::text`... → removed (type casts)
 - `NOW()` → `datetime('now')`
 - `ILIKE` → `LIKE` (case-insensitive on SQLite due to UTF-8 collation)
+
+---
+
+## Checkpoint 2 — Inventory Intelligence Schema
+
+```mermaid
+erDiagram
+    INVENTORY_PRODUCTS {
+        text id PK
+        text name
+        text sku UK
+        text category
+        text unit
+        integer current_stock
+        integer min_stock
+        integer safety_stock
+        integer max_stock
+        integer reorder_quantity
+        integer lead_time_days
+        real unit_cost
+        text warehouse_location
+        text created_at
+        text updated_at
+    }
+
+    INVENTORY_MOVEMENTS {
+        integer id PK
+        text product_id FK
+        text movement_type
+        integer quantity
+        text reference_type
+        text reference_id
+        text notes
+        text performed_by
+        text created_at
+    }
+
+    RESTOCK_RECOMMENDATIONS {
+        integer id PK
+        text product_id FK
+        integer recommended_quantity
+        text urgency
+        text reason
+        real days_until_stockout
+        integer reorder_point
+        integer current_stock
+        real daily_consumption_rate
+        text status
+        text created_at
+        text updated_at
+    }
+
+    INVENTORY_PRODUCTS ||--o{ INVENTORY_MOVEMENTS : "has movements"
+    INVENTORY_PRODUCTS ||--o{ RESTOCK_RECOMMENDATIONS : "has recommendations"
+```
+
+### Forecasting Algorithm
+
+The reorder point and stockout forecast are calculated per product using 30-day consumption data:
+
+```
+daily_rate        = SUM(outbound_movements, last_30d) / 30
+reorder_point     = CEIL(daily_rate × lead_time_days) + safety_stock
+days_to_stockout  = FLOOR(current_stock / daily_rate)   -- null if rate = 0
+risk_level        = "critical"  if current_stock ≤ safety_stock
+                  = "warning"   if current_stock ≤ reorder_point
+                  = "ok"        otherwise
+```
+
+Implemented in `src/app/api/inventory/route.ts` → `computeForecast()`.
+
+---
+
+## Authentication & RBAC Architecture
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant Middleware
+    participant API
+    participant DB
+
+    Browser->>Middleware: GET /dashboard
+    Middleware->>Middleware: Check sl_session cookie
+    alt No valid session
+        Middleware-->>Browser: 302 → /login
+    else Valid JWT
+        Middleware-->>Browser: 200 Continue
+    end
+
+    Browser->>API: POST /api/auth/login {email, password}
+    API->>DB: SELECT user WHERE email = ?
+    DB-->>API: user row + password_hash
+    API->>API: bcrypt.compare(password, hash)
+    alt Valid credentials
+        API->>API: SignJWT({ id, email, name, role }, 8h)
+        API-->>Browser: 200 + Set-Cookie: sl_session (httpOnly)
+    else Invalid
+        API-->>Browser: 401 Invalid credentials
+    end
+```
+
+### Role Hierarchy
+
+```
+super_admin  →  admin  →  dispatch_manager
+                       →  inventory_manager
+                       →  viewer
+                       →  demo
+```
+
+| Permission | super_admin | admin | dispatch_mgr | inventory_mgr | viewer | demo |
+|-----------|:-----------:|:-----:|:------------:|:-------------:|:------:|:----:|
+| view_shipments | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| create_shipment | ✓ | ✓ | ✓ | — | — | — |
+| update_status | ✓ | ✓ | ✓ | — | — | — |
+| view_inventory | ✓ | ✓ | — | ✓ | ✓ | ✓ |
+| adjust_inventory | ✓ | ✓ | — | ✓ | — | — |
+| approve_restock | ✓ | ✓ | — | ✓ | — | — |
+| view_analytics | ✓ | ✓ | — | — | ✓ | ✓ |
+| manage_users | ✓ | — | — | — | — | — |
+
+### Users Table
+
+```sql
+CREATE TABLE users (
+  id           TEXT PRIMARY KEY,
+  email        TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,          -- bcrypt, cost 10
+  name         TEXT NOT NULL,
+  role         TEXT NOT NULL DEFAULT 'viewer',
+  is_active    BOOLEAN NOT NULL DEFAULT true,
+  created_at   TIMESTAMPTZ DEFAULT NOW(),
+  last_login   TIMESTAMPTZ
+);
+```
+
+Authentication is enforced at two layers:
+1. **Next.js Middleware** (`middleware.ts`) — JWT verification on every request
+2. **API route guards** — `getSession()` + `can(role, permission)` checks per handler
+
+Tokens are signed with `AUTH_SECRET` (env var) using `jose` HS256. Never stored in localStorage or exposed to JavaScript — httpOnly cookies only.
