@@ -49,7 +49,33 @@ export async function POST(req: NextRequest) {
       lat: Number(s.destination_lat),
       lng: Number(s.destination_lng),
       priority: s.priority,
+      destination: s.destination,
     }));
+
+    // Reject if any two stops share the same destination coordinates
+    const seen = new Set<string>();
+    for (const stop of stops) {
+      const key = `${stop.lat.toFixed(4)},${stop.lng.toFixed(4)}`;
+      if (seen.has(key)) {
+        return NextResponse.json(
+          { error: `Duplicate destination detected: two or more stops share the same location (${stop.destination}). Remove duplicates before optimizing.` },
+          { status: 400 },
+        );
+      }
+      seen.add(key);
+    }
+
+    // Reject if any stop destination matches the depot origin
+    const depotKey = `${origin.lat.toFixed(4)},${origin.lng.toFixed(4)}`;
+    for (const stop of stops) {
+      const key = `${stop.lat.toFixed(4)},${stop.lng.toFixed(4)}`;
+      if (key === depotKey) {
+        return NextResponse.json(
+          { error: `Stop destination matches the depot origin (${stop.destination}). A route cannot start and end at the same point.` },
+          { status: 400 },
+        );
+      }
+    }
 
     // Original order distance
     const originalOrder = stops.map(s => ({ lat: s.lat, lng: s.lng }));

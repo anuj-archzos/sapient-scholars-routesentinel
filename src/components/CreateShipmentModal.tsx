@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Vehicle } from '@/types';
 
 const LOCATIONS = [
-  { name: 'Scranton Warehouse', lat: 12.9716, lng: 77.5946 },
+  { name: 'Rajajinagar Depot', lat: 12.9716, lng: 77.5946 },
   { name: 'Whitefield Depot', lat: 12.9698, lng: 77.7500 },
   { name: 'Electronic City Hub', lat: 12.8456, lng: 77.6603 },
   { name: 'HSR Layout Store', lat: 12.9116, lng: 77.6474 },
@@ -34,6 +34,7 @@ export default function CreateShipmentModal({ vehicles, onClose, onCreate }: { v
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.product || !form.origin || !form.destination) { setError('Please fill all required fields.'); return; }
+    if (form.origin === form.destination) { setError('Origin and destination cannot be the same location.'); return; }
     setSubmitting(true);
     const res = await fetch('/api/shipments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     if (!res.ok) { const d = await res.json(); setError(d.error || 'Failed'); setSubmitting(false); return; }

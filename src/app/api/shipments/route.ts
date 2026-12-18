@@ -57,6 +57,9 @@ export async function POST(req: NextRequest) {
     if (!product || !quantity || !origin || !destination) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
+    if (origin === destination) {
+      return NextResponse.json({ error: 'Origin and destination cannot be the same location.' }, { status: 400 });
+    }
 
     const id = uuidv4();
     const tracking_number = `DM-2026-${String(Date.now()).slice(-6)}`;

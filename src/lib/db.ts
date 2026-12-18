@@ -247,11 +247,11 @@ function seedIfEmpty(db: any) {
   for (const v of vehicles) iv.run(v.id, v.name, v.type, v.current_lat, v.current_lng);
 
   const shipments = [
-    { id: 's1', tracking_number: 'DM-2026-001', product: 'A4 Copy Paper', quantity: 500, origin: 'Scranton Warehouse', origin_lat: 12.9716, origin_lng: 77.5946, destination: 'Bangalore Office Hub', destination_lat: 12.9352, destination_lng: 77.6245, current_lat: 12.9580, current_lng: 77.6050, status: 'in_transit', priority: 'high', vehicle_id: 'v1', expected_delivery: new Date(Date.now() + 2 * 3600000).toISOString() },
+    { id: 's1', tracking_number: 'DM-2026-001', product: 'A4 Copy Paper', quantity: 500, origin: 'Rajajinagar Depot', origin_lat: 12.9716, origin_lng: 77.5946, destination: 'Koramangala Office', destination_lat: 12.9352, destination_lng: 77.6245, current_lat: 12.9580, current_lng: 77.6050, status: 'in_transit', priority: 'high', vehicle_id: 'v1', expected_delivery: new Date(Date.now() + 2 * 3600000).toISOString() },
     { id: 's2', tracking_number: 'DM-2026-002', product: 'Legal Pads', quantity: 200, origin: 'Whitefield Depot', origin_lat: 12.9698, origin_lng: 77.7500, destination: 'Koramangala Office', destination_lat: 12.9352, destination_lng: 77.6245, current_lat: 12.9698, current_lng: 77.7500, status: 'dispatched', priority: 'normal', vehicle_id: 'v2', expected_delivery: new Date(Date.now() + 4 * 3600000).toISOString() },
     { id: 's3', tracking_number: 'DM-2026-003', product: 'Printer Cartridges', quantity: 50, origin: 'HSR Layout Store', origin_lat: 12.9116, origin_lng: 77.6474, destination: 'Indiranagar Branch', destination_lat: 12.9784, destination_lng: 77.6408, current_lat: 12.9116, current_lng: 77.6474, status: 'packed', priority: 'urgent', vehicle_id: 'v3', expected_delivery: new Date(Date.now() + 6 * 3600000).toISOString() },
     { id: 's4', tracking_number: 'DM-2026-004', product: 'Sticky Notes (5000 units)', quantity: 5000, origin: 'Electronic City Hub', origin_lat: 12.8456, origin_lng: 77.6603, destination: 'MG Road Office', destination_lat: 12.9754, destination_lng: 77.6069, current_lat: 12.9100, current_lng: 77.6300, status: 'in_transit', priority: 'normal', vehicle_id: null, expected_delivery: new Date(Date.now() + 1 * 3600000).toISOString() },
-    { id: 's5', tracking_number: 'DM-2026-005', product: 'Premium Bond Paper', quantity: 1000, origin: 'Scranton Warehouse', origin_lat: 12.9716, origin_lng: 77.5946, destination: 'Jayanagar Office', destination_lat: 12.9299, destination_lng: 77.5831, current_lat: 12.9299, current_lng: 77.5831, status: 'delivered', priority: 'low', vehicle_id: null, expected_delivery: new Date(Date.now() - 3600000).toISOString() },
+    { id: 's5', tracking_number: 'DM-2026-005', product: 'Premium Bond Paper', quantity: 1000, origin: 'Rajajinagar Depot', origin_lat: 12.9716, origin_lng: 77.5946, destination: 'Jayanagar Office', destination_lat: 12.9299, destination_lng: 77.5831, current_lat: 12.9299, current_lng: 77.5831, status: 'delivered', priority: 'low', vehicle_id: null, expected_delivery: new Date(Date.now() - 3600000).toISOString() },
   ];
   const is = db.prepare('INSERT INTO shipments (id, tracking_number, product, quantity, origin, origin_lat, origin_lng, destination, destination_lat, destination_lng, current_lat, current_lng, status, priority, vehicle_id, expected_delivery) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   for (const s of shipments) is.run(s.id, s.tracking_number, s.product, s.quantity, s.origin, s.origin_lat, s.origin_lng, s.destination, s.destination_lat, s.destination_lng, s.current_lat, s.current_lng, s.status, s.priority, s.vehicle_id, s.expected_delivery);
@@ -293,13 +293,13 @@ function seedIfEmpty(db: any) {
 
   db.exec(`
     INSERT INTO inventory_products (id,name,sku,category,unit,current_stock,min_stock,safety_stock,max_stock,reorder_quantity,lead_time_days,unit_cost,warehouse_location) VALUES
-    ('prod_001','Quillmont A4 Standard','QP-A4-STD','paper','reams',342,100,150,2000,800,7,4.50,'Scranton Warehouse'),
-    ('prod_002','Quillmont A4 Premium','QP-A4-PREM','paper','reams',89,80,120,1500,600,7,8.20,'Scranton Warehouse'),
-    ('prod_003','Quillmont Legal Paper','QP-LGL-STD','paper','reams',205,60,100,1000,400,10,5.80,'Scranton Warehouse'),
-    ('prod_004','Quillmont Cardstock','QP-CARD-HVY','cardstock','reams',45,30,60,800,350,14,12.40,'Scranton Warehouse'),
+    ('prod_001','Quillmont A4 Standard','QP-A4-STD','paper','reams',342,100,150,2000,800,7,4.50,'Rajajinagar Depot'),
+    ('prod_002','Quillmont A4 Premium','QP-A4-PREM','paper','reams',89,80,120,1500,600,7,8.20,'Rajajinagar Depot'),
+    ('prod_003','Quillmont Legal Paper','QP-LGL-STD','paper','reams',205,60,100,1000,400,10,5.80,'Rajajinagar Depot'),
+    ('prod_004','Quillmont Cardstock','QP-CARD-HVY','cardstock','reams',45,30,60,800,350,14,12.40,'Rajajinagar Depot'),
     ('prod_005','Quillmont Envelopes #10','QP-ENV-10','envelopes','boxes',28,25,50,500,250,5,18.90,'Mail Room'),
-    ('prod_006','Quillmont Glossy Photo','QP-PHOTO-GL','specialty','reams',156,40,80,600,300,12,22.00,'Scranton Warehouse'),
-    ('prod_007','Quillmont Recycled Bond','QP-RECY-BND','paper','reams',67,70,120,1200,500,7,5.10,'Scranton Warehouse'),
+    ('prod_006','Quillmont Glossy Photo','QP-PHOTO-GL','specialty','reams',156,40,80,600,300,12,22.00,'Rajajinagar Depot'),
+    ('prod_007','Quillmont Recycled Bond','QP-RECY-BND','paper','reams',67,70,120,1200,500,7,5.10,'Rajajinagar Depot'),
     ('prod_008','Quillmont Executive Letterhead','QP-EXEC-LTR','specialty','reams',12,20,40,400,200,10,35.60,'Executive Suite')
     ON CONFLICT(id) DO NOTHING;
   `);
@@ -509,11 +509,11 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
   }
 
   const shipments = [
-    ['s1', 'DM-2026-001', 'A4 Copy Paper', 500, 'Scranton Warehouse', 12.9716, 77.5946, 'Bangalore Office Hub', 12.9352, 77.6245, 12.9580, 77.6050, 'in_transit', 'high', 'v1', new Date(Date.now() + 7200000)],
+    ['s1', 'DM-2026-001', 'A4 Copy Paper', 500, 'Rajajinagar Depot', 12.9716, 77.5946, 'Koramangala Office', 12.9352, 77.6245, 12.9580, 77.6050, 'in_transit', 'high', 'v1', new Date(Date.now() + 7200000)],
     ['s2', 'DM-2026-002', 'Legal Pads', 200, 'Whitefield Depot', 12.9698, 77.7500, 'Koramangala Office', 12.9352, 77.6245, 12.9698, 77.7500, 'dispatched', 'normal', 'v2', new Date(Date.now() + 14400000)],
     ['s3', 'DM-2026-003', 'Printer Cartridges', 50, 'HSR Layout Store', 12.9116, 77.6474, 'Indiranagar Branch', 12.9784, 77.6408, 12.9116, 77.6474, 'packed', 'urgent', 'v3', new Date(Date.now() + 21600000)],
     ['s4', 'DM-2026-004', 'Sticky Notes (5000 units)', 5000, 'Electronic City Hub', 12.8456, 77.6603, 'MG Road Office', 12.9754, 77.6069, 12.9100, 77.6300, 'in_transit', 'normal', null, new Date(Date.now() + 3600000)],
-    ['s5', 'DM-2026-005', 'Premium Bond Paper', 1000, 'Scranton Warehouse', 12.9716, 77.5946, 'Jayanagar Office', 12.9299, 77.5831, 12.9299, 77.5831, 'delivered', 'low', null, new Date(Date.now() - 3600000)],
+    ['s5', 'DM-2026-005', 'Premium Bond Paper', 1000, 'Rajajinagar Depot', 12.9716, 77.5946, 'Jayanagar Office', 12.9299, 77.5831, 12.9299, 77.5831, 'delivered', 'low', null, new Date(Date.now() - 3600000)],
   ];
   for (const s of shipments) {
     await adapter.execute(
@@ -546,13 +546,13 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
   if (parseInt(invRows[0]?.c ?? '0') === 0) {
 
   const products = [
-    ['prod_001','Quillmont A4 Standard','QP-A4-STD','paper','reams',342,100,150,2000,800,7,4.50,'Scranton Warehouse'],
-    ['prod_002','Quillmont A4 Premium','QP-A4-PREM','paper','reams',89,80,120,1500,600,7,8.20,'Scranton Warehouse'],
-    ['prod_003','Quillmont Legal Paper','QP-LGL-STD','paper','reams',205,60,100,1000,400,10,5.80,'Scranton Warehouse'],
-    ['prod_004','Quillmont Cardstock','QP-CARD-HVY','cardstock','reams',45,30,60,800,350,14,12.40,'Scranton Warehouse'],
+    ['prod_001','Quillmont A4 Standard','QP-A4-STD','paper','reams',342,100,150,2000,800,7,4.50,'Rajajinagar Depot'],
+    ['prod_002','Quillmont A4 Premium','QP-A4-PREM','paper','reams',89,80,120,1500,600,7,8.20,'Rajajinagar Depot'],
+    ['prod_003','Quillmont Legal Paper','QP-LGL-STD','paper','reams',205,60,100,1000,400,10,5.80,'Rajajinagar Depot'],
+    ['prod_004','Quillmont Cardstock','QP-CARD-HVY','cardstock','reams',45,30,60,800,350,14,12.40,'Rajajinagar Depot'],
     ['prod_005','Quillmont Envelopes #10','QP-ENV-10','envelopes','boxes',28,25,50,500,250,5,18.90,'Mail Room'],
-    ['prod_006','Quillmont Glossy Photo','QP-PHOTO-GL','specialty','reams',156,40,80,600,300,12,22.00,'Scranton Warehouse'],
-    ['prod_007','Quillmont Recycled Bond','QP-RECY-BND','paper','reams',67,70,120,1200,500,7,5.10,'Scranton Warehouse'],
+    ['prod_006','Quillmont Glossy Photo','QP-PHOTO-GL','specialty','reams',156,40,80,600,300,12,22.00,'Rajajinagar Depot'],
+    ['prod_007','Quillmont Recycled Bond','QP-RECY-BND','paper','reams',67,70,120,1200,500,7,5.10,'Rajajinagar Depot'],
     ['prod_008','Quillmont Executive Letterhead','QP-EXEC-LTR','specialty','reams',12,20,40,400,200,10,35.60,'Executive Suite'],
   ];
   for (const p of products) {

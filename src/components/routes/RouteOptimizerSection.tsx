@@ -132,6 +132,15 @@ export default function RouteOptimizerSection() {
 
   const optimize = async () => {
     if (selectedIds.size < 2) return;
+    // Client-side: check for duplicate destinations among selected stops
+    const selected = shipments.filter(s => selectedIds.has(s.id));
+    const destKeys = selected.map(s => `${Number(s.destination_lat).toFixed(4)},${Number(s.destination_lng).toFixed(4)}`);
+    const dupes = destKeys.filter((k, i) => destKeys.indexOf(k) !== i);
+    if (dupes.length > 0) {
+      const dupName = selected.find(s => dupes.includes(`${Number(s.destination_lat).toFixed(4)},${Number(s.destination_lng).toFixed(4)}`))?.destination;
+      setError(`Duplicate destination detected: two or more selected stops share the same location (${dupName}). Deselect one before optimizing.`);
+      return;
+    }
     setOptimizing(true);
     setError(null);
     setRoute(null);
