@@ -8,9 +8,9 @@ interface DevLensContextType {
   toggle: () => void;
   activeEntry: string | null;
   setActiveEntry: (id: string | null) => void;
-  tourMode: 'cp1' | 'cp2' | 'cp3' | 'cp4' | null;
+  tourMode: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform' | null;
   tourStep: number;
-  startTour: (mode: 'cp1' | 'cp2' | 'cp3' | 'cp4') => void;
+  startTour: (mode: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform') => void;
   nextTourStep: () => void;
   prevTourStep: () => void;
   endTour: () => void;
@@ -32,7 +32,7 @@ const DevLensContext = createContext<DevLensContextType>({
 export function DevLensProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false);
   const [activeEntry, setActiveEntry] = useState<string | null>(null);
-  const [tourMode, setTourMode] = useState<'cp1' | 'cp2' | 'cp3' | 'cp4' | null>(null);
+  const [tourMode, setTourMode] = useState<'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform' | null>(null);
   const [tourStep, setTourStep] = useState(0);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function DevLensProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const startTour = useCallback((mode: 'cp1' | 'cp2' | 'cp3' | 'cp4') => {
+  const startTour = useCallback((mode: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform') => {
     setTourMode(mode);
     setTourStep(0);
     setActiveEntry(null);

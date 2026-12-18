@@ -60,6 +60,14 @@ export default function TourOverlay() {
   }, [updateRect]);
 
   useEffect(() => {
+    if (!step?.navigateTo) return;
+    const t = setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('devlens:navigate', { detail: { section: step.navigateTo } }));
+    }, 150);
+    return () => clearTimeout(t);
+  }, [step?.id]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === 'Enter') nextTourStep();
       if (e.key === 'ArrowLeft') prevTourStep();

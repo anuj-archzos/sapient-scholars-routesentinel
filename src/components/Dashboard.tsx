@@ -148,6 +148,17 @@ export default function Dashboard() {
             >
               CP4 Tour
             </button>
+            <button
+              onClick={() => startTour('platform')}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 6,
+                fontSize: 11, color: '#fff', cursor: 'pointer', fontWeight: 700,
+                background: 'rgba(233,69,96,0.3)', border: '1px solid rgba(233,69,96,0.6)',
+              }}
+              title="5 end-to-end use case walkthroughs for judges"
+            >
+              Demo Tour
+            </button>
           </div>
 
           {/* Utility links — desktop */}

@@ -10,7 +10,7 @@ export interface TourStep {
 }
 
 export interface Tour {
-  id: 'cp1' | 'cp2' | 'cp3' | 'cp4';
+  id: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform';
   name: string;
   badge: string;
   color: string;
@@ -18,7 +18,7 @@ export interface Tour {
   steps: TourStep[];
 }
 
-export const TOURS: Record<'cp1' | 'cp2' | 'cp3' | 'cp4', Tour> = {
+export const TOURS: Record<'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform', Tour> = {
   cp1: {
     id: 'cp1',
     name: 'Checkpoint 1',
@@ -391,6 +391,145 @@ export const TOURS: Record<'cp1' | 'cp2' | 'cp3' | 'cp4', Tour> = {
         title: 'Checkpoint 4 Complete — The Full System',
         body: 'All four checkpoints integrated: CP1 shipment tracking · CP2 inventory intelligence · CP3 supplier scorecards · CP4 smart warehouse + route optimizer. One coherent logistics operations environment for Quillmont Paper Co.',
         subtext: 'BEARS. BEETS. BATTLESTAR GALACTICA. SAPIENT SCHOLARS — EXCEPTIONS 2026.',
+        position: 'center',
+      },
+    ],
+  },
+
+  platform: {
+    id: 'platform',
+    name: 'Platform Demo',
+    badge: 'DEMO',
+    color: '#1A1A2E',
+    accent: '#E94560',
+    steps: [
+      {
+        id: 'demo-s1-intro',
+        title: 'Scenario 1 — Morning Dispatch Check',
+        body: 'A Dispatch Manager starts their day. The dashboard shows real-time operational status across all active shipments, vehicles, and warehouse health in one place.',
+        subtext: 'Role: dispatch_manager · Login: dispatch@quillmont.com',
+        position: 'center',
+      },
+      {
+        id: 'demo-s1-kpi',
+        title: 'Step 1 — Check Live KPIs',
+        body: 'Reception shows 6 live metrics updating every 10 seconds: total shipments, active, in transit, delivered, delayed, and vehicles out. No manual refresh needed.',
+        subtext: 'KpiCard.tsx · /api/stats · 10s poll interval',
+        targetSelector: '[data-tour="kpi-cards"]',
+        position: 'bottom',
+        navigateTo: 'reception',
+      },
+      {
+        id: 'demo-s1-dispatch',
+        title: 'Step 2 — Review Active Shipments',
+        body: 'The Dispatch section shows all shipments with real-time status. Filter by "delayed" to find at-risk deliveries. Click any row to see the full 10-phase lifecycle timeline.',
+        subtext: 'SearchFilterBar → filter delayed → click row → ShipmentModal with timeline',
+        targetSelector: '[data-tour="shipment-table"]',
+        position: 'top',
+        navigateTo: 'dispatch',
+        action: 'Filter shipments by "delayed" status, then click a row.',
+      },
+      {
+        id: 'demo-s2-intro',
+        title: 'Scenario 2 — Inventory Shortage Response',
+        body: 'An Inventory Manager detects a low-stock alert and needs to decide: how urgent is it, which supplier to call, and how much to order?',
+        subtext: 'Role: inventory_manager · Login: inventory@quillmont.com',
+        position: 'center',
+      },
+      {
+        id: 'demo-s2-warehouse',
+        title: 'Step 1 — Smart Warehouse Alerts',
+        body: 'The Smart Warehouse section runs automated inventory monitoring. Critical stock levels trigger immediate alerts showing what is low, by how much, and which supplier can restock fastest.',
+        subtext: '/api/warehouse/status · integrates CP2 inventory + CP3 supplier data',
+        navigateTo: 'smart_warehouse',
+        position: 'center',
+      },
+      {
+        id: 'demo-s2-stockroom',
+        title: 'Step 2 — Review Forecast & Approve Restock',
+        body: 'The Stockroom Forecast tab shows days-until-stockout for all 8 Quillmont SKUs. The Recommendations tab has pre-generated restock suggestions — click Approve to convert to a purchase order.',
+        subtext: '/api/inventory/forecast · /api/inventory/restock · PATCH approve/dismiss',
+        navigateTo: 'stockroom',
+        position: 'center',
+        action: 'Open Stockroom → Forecast tab → then Recommendations tab.',
+      },
+      {
+        id: 'demo-s3-intro',
+        title: 'Scenario 3 — Route Optimization',
+        body: 'A Dispatch Manager has active deliveries across the city and needs the most efficient stop order. The Route Planner computes the optimal sequence using real shipment coordinates.',
+        subtext: 'Role: dispatch_manager · nearest-neighbour TSP · priority weighting',
+        position: 'center',
+      },
+      {
+        id: 'demo-s3-dispatch',
+        title: 'Step 1 — Identify Active Shipments',
+        body: 'In Dispatch, note shipments with status "dispatched" or "in_transit" — these are your candidate route stops. Check their destinations and priorities before optimizing.',
+        subtext: 'Filter by status: dispatched or in_transit',
+        navigateTo: 'dispatch',
+        position: 'center',
+      },
+      {
+        id: 'demo-s3-routes',
+        title: 'Step 2 — Optimize & Compare Routes',
+        body: 'The Route Planner loads active shipments as checkboxes. Select stops, click Optimize Route. The algorithm returns the most efficient sequence with distances, estimated times, and percentage savings versus the original order.',
+        subtext: '/api/routes/optimize · POST with shipment IDs · Haversine distances',
+        navigateTo: 'route_plan',
+        position: 'center',
+        action: 'Select 2+ shipments and click Optimize Route.',
+      },
+      {
+        id: 'demo-s4-intro',
+        title: 'Scenario 4 — Supplier Intelligence Review',
+        body: 'The Inventory Manager needs to decide which supplier to prefer for A4 Standard restocking. Supplier Scorecards show reliability data across on-time delivery, fill rate, quality, and lead-time consistency.',
+        subtext: 'Role: inventory_manager · Checkpoint 3 — Supplier Scorecard',
+        position: 'center',
+      },
+      {
+        id: 'demo-s4-scorecards',
+        title: 'Step 1 — Review Supplier Scorecards',
+        body: 'The Procurement section shows all suppliers ranked by overall reliability score. Each card shows tier (A Trusted → D At Risk), confidence band based on delivery sample size, and three metric bars.',
+        subtext: 'Sort by score / on-time / fill · filter by tier · /api/suppliers',
+        navigateTo: 'procurement',
+        position: 'center',
+      },
+      {
+        id: 'demo-s4-drawer',
+        title: 'Step 2 — Open Supplier Detail Drawer',
+        body: 'Click any supplier card to open the full detail view: monthly history chart, all delivery records, product catalogue, strengths, concerns, and the system verdict. Click the top-scoring Tier A supplier.',
+        subtext: '/api/suppliers/:id · monthly bar chart · full delivery history',
+        navigateTo: 'procurement',
+        position: 'center',
+        action: 'Click the top-ranked supplier card to open the detail drawer.',
+      },
+      {
+        id: 'demo-s5-intro',
+        title: 'Scenario 5 — End-of-Day Analytics Brief',
+        body: "The Regional Manager reviews the day's performance: delivery success rate, shipment volume by status, and notification summary before closing.",
+        subtext: 'Role: super_admin · Login: superadmin@quillmont.com · full access',
+        position: 'center',
+      },
+      {
+        id: 'demo-s5-analytics',
+        title: 'Step 1 — Conference Room Analytics',
+        body: 'The Conference Room shows aggregated analytics: status distribution, priority breakdown, top-5 route rankings by volume, and overall on-time delivery percentage — all computed server-side.',
+        subtext: '/api/analytics · no chart library · horizontal progress bars',
+        navigateTo: 'conference',
+        position: 'center',
+      },
+      {
+        id: 'demo-s5-bell',
+        title: 'Step 2 — Check Notification Bell',
+        body: 'The notification bell polls every 30 seconds for delayed shipments, out-for-delivery items, and recently completed deliveries. All generated from live database queries — zero manual configuration.',
+        subtext: 'Click the bell icon · /api/notifications · 30s poll · server-side alert generation',
+        targetSelector: '[data-tour="notification-bell"]',
+        position: 'bottom',
+        navigateTo: 'reception',
+      },
+      {
+        id: 'demo-done',
+        title: 'Demo Complete',
+        body: 'You have seen all five operational scenarios: dispatch check, inventory response, route optimization, supplier evaluation, and analytics review — all in one integrated platform.',
+        subtext: 'Use CP1/CP2/CP3/CP4 tour buttons for the technical deep-dive into each checkpoint.',
         position: 'center',
       },
     ],

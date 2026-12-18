@@ -21,7 +21,7 @@ const S = {
   person: { display: 'flex', gap: 14, padding: '14px 16px', background: '#F9FAFB', borderRadius: 8, marginBottom: 10 } as React.CSSProperties,
   avatar: { width: 42, height: 42, borderRadius: '50%', background: '#3F5A40', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 15, flexShrink: 0 } as React.CSSProperties,
   qBox: { borderLeft: '3px solid #7FC87A', paddingLeft: 14, marginBottom: 18 } as React.CSSProperties,
-  cpBadge: (cp: 1 | 2) => ({ display: 'inline-block', background: cp === 1 ? '#D1FAE5' : '#DBEAFE', color: cp === 1 ? '#065F46' : '#1E40AF', fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 4, marginRight: 6, letterSpacing: '0.06em' } as React.CSSProperties),
+  cpBadge: (cp: 1 | 2 | 3 | 4) => ({ display: 'inline-block', background: cp === 1 ? '#D1FAE5' : cp === 2 ? '#DBEAFE' : cp === 3 ? '#FEF3C7' : '#EDE9FE', color: cp === 1 ? '#065F46' : cp === 2 ? '#1E40AF' : cp === 3 ? '#92400E' : '#4C1D95', fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 4, marginRight: 6, letterSpacing: '0.06em' } as React.CSSProperties),
 };
 
 const ACCOUNTS = [
@@ -165,6 +165,127 @@ export default function JudgesPage() {
               <li key={i} style={{ ...S.p, marginBottom: 4 }}>{item}</li>
             ))}
           </ul>
+        </div>
+
+        {/* CP3 */}
+        <h2 style={S.h2}><span style={S.cpBadge(3)}>CHECKPOINT 3</span>Supplier Procurement Intelligence</h2>
+        <div style={S.card}>
+          <p style={S.p}>Full supplier scorecard system built by Arpitha V. 4-component weighted reliability scoring with Bayesian shrinkage for small samples, monthly history charts, and procurement insights connecting supplier performance to inventory reorder recommendations.</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 6, marginBottom: 10 }}>
+            {['Supplier Scorecards', '4-Component Scoring', 'Bayesian Shrinkage', 'Tier A–D Classification', 'Monthly History Charts', 'Procurement Insights', '3 New DB Tables', '3 New Permissions'].map(f => (
+              <span key={f} style={{ ...S.pill, background: '#FEF3C7', color: '#92400E' }}>{f}</span>
+            ))}
+          </div>
+          <ul style={{ margin: '0 0 0 18px', padding: 0 }}>
+            {[
+              'Scoring formula: on-time delivery (35%) + fill rate (25%) + quality/rejection rate (20%) + lead-time consistency (20%) = total score 0–100',
+              'Bayesian shrinkage (K=3, prior=60%) prevents extreme scores for suppliers with fewer than 3 deliveries — new suppliers get tier N (not rated) rather than misleading extremes',
+              'Tier classification: A (≥85 Trusted) · B (≥70 Reliable) · C (≥55 Watch list) · D (<55 At Risk) · N (insufficient data)',
+              '8 suppliers seeded with realistic delivery history — all labelled DEMO SEED in the UI; recorded deliveries labelled RECORDED',
+              'API routes: GET /api/suppliers (scorecards), GET /api/suppliers/:id (detail + history), GET/POST /api/suppliers/deliveries, GET /api/suppliers/insights',
+              'Three new RBAC permissions: view_suppliers, manage_suppliers, record_supplier_delivery',
+            ].map((item, i) => (
+              <li key={i} style={{ ...S.p, marginBottom: 4 }}>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        {/* CP4 */}
+        <h2 style={S.h2}><span style={S.cpBadge(4)}>CHECKPOINT 4</span>Smart Warehouse &amp; Supply Chain Optimizer</h2>
+        <div style={S.card}>
+          <p style={S.p}>Automated inventory monitoring and delivery route optimization integrating all four checkpoints. The Smart Warehouse runs health scoring continuously from live inventory data. The Route Planner applies a nearest-neighbour TSP algorithm to real shipment coordinates to recommend efficient delivery sequences.</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 6, marginBottom: 10 }}>
+            {['Smart Warehouse', 'Route Optimizer', 'Nearest-Neighbour TSP', 'Haversine Distances', 'Zone Health Scoring', 'Supplier-Aware Alerts', '2 New API Routes', '2 New Dashboard Sections'].map(f => (
+              <span key={f} style={{ ...S.pill, background: '#EDE9FE', color: '#4C1D95' }}>{f}</span>
+            ))}
+          </div>
+          <ul style={{ margin: '0 0 0 18px', padding: 0 }}>
+            {[
+              'Smart Warehouse health score = (ok_items × 100 + warning_items × 50 + critical_items × 0) / total_items — computed live from inventory thresholds',
+              'Three warehouse zones: Paper & Standard Stock (category=paper), Specialty & Heavy Stock (cardstock/specialty/premium), Packaging & Supplies (envelope/packaging)',
+              'Automated alerts: critical (stock ≤ safety_stock), warning (stock ≤ reorder_point), info (days_until_stockout < 30) — each alert links to the best available supplier from CP3 scorecard data',
+              'Route optimizer: Nearest-Neighbour greedy TSP with priority weighting (urgent=0.5× effective distance, low=1.3×). Haversine formula on real shipment lat/lng coordinates. Returns optimized stop order, per-segment distances, cumulative distance, estimated hours, and % savings vs original order',
+              'All routes labelled [ROUTE SIMULATED] — demonstration algorithm using real coordinates, not live GPS navigation',
+              'Two new RBAC permissions: view_warehouse_monitoring, run_route_optimization',
+            ].map((item, i) => (
+              <li key={i} style={{ ...S.p, marginBottom: 4 }}>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        {/* 5 Demo Scenarios */}
+        <h2 style={S.h2}>5 End-to-End Demo Scenarios</h2>
+        <p style={S.p}>Five recommended walkthroughs covering all four checkpoints. Launch the <strong>Demo Tour</strong> button in the dashboard header to follow these interactively with on-screen guidance.</p>
+        <div style={{ display: 'flex', flexDirection: 'column' as const, gap: 12, marginBottom: 12 }}>
+          {[
+            {
+              num: 1, title: 'Morning Dispatch Check', role: 'dispatch_manager',
+              steps: ['Log in as dispatch@quillmont.com', 'Reception → check 6 live KPI tiles (total, active, in transit, delivered, delayed, vehicles out)', 'Navigate to Dispatch → filter by "delayed" status', 'Click a delayed shipment row → ShipmentModal shows full 10-phase lifecycle timeline with timestamps', 'Check the notification bell for overdue alerts'],
+              look: 'Real-time data refresh, 10-phase status history, priority colour-coding on the shipment table',
+            },
+            {
+              num: 2, title: 'Inventory Shortage Response', role: 'inventory_manager',
+              steps: ['Log in as inventory@quillmont.com', 'Navigate to Smart Warehouse → check automated health score and alert feed', 'Note which products are CRITICAL (below safety stock) and which suppliers are recommended', 'Navigate to Stockroom → Forecast tab → review days-until-stockout per SKU', 'Recommendations tab → click Approve on a critical restock suggestion'],
+              look: 'Health score gauge, zone-based inventory cards, supplier tier badges on alert actions, approve/dismiss buttons',
+            },
+            {
+              num: 3, title: 'Route Optimization', role: 'dispatch_manager',
+              steps: ['Log in as dispatch@quillmont.com', 'Navigate to Dispatch → note active shipments (dispatched/in_transit) and their destinations', 'Navigate to Route Planner → shipments auto-load as checkboxes', 'Select 3+ shipments → click Optimize Route', 'Review: original distance vs optimized distance, % savings, ordered stop list with per-segment km, SVG route projection'],
+              look: 'Nearest-neighbour TSP result, priority weighting effect (urgent stops appear earlier), clear [ROUTE SIMULATED] disclaimer',
+            },
+            {
+              num: 4, title: 'Supplier Intelligence Review', role: 'inventory_manager',
+              steps: ['Log in as inventory@quillmont.com', 'Navigate to Procurement (Supplier Scorecard) → sort by Score', 'Compare Tier A vs Tier D suppliers — check score, on-time %, fill rate, quality bars', 'Click the highest-scored supplier → detail drawer opens', 'Review monthly history chart, all delivery records, and system verdict'],
+              look: 'Score ring visualisation, tier colour coding, confidence bands, monthly bar chart, delivery-level data with quantities ordered vs received',
+            },
+            {
+              num: 5, title: 'End-of-Day Analytics Brief', role: 'super_admin',
+              steps: ['Log in as superadmin@quillmont.com', 'Navigate to Conference Room → review status distribution, priority breakdown, top-5 routes', 'Check on-time delivery percentage', 'Click notification bell → review delayed and delivered alerts', 'Go to Settings → enable DevLens → hover UI elements to inspect component metadata'],
+              look: 'Server-side aggregated analytics, notification timeline, DevLens inspector panel with component file paths and design decisions',
+            },
+          ].map(s => (
+            <div key={s.num} style={{ ...S.card, borderLeft: '4px solid #3F5A40' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                <span style={{ background: '#3F5A40', color: '#fff', fontWeight: 800, fontSize: 13, width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{s.num}</span>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 14, color: '#1A2B1A' }}>{s.title}</div>
+                  <code style={{ ...S.code, fontSize: 11 }}>{s.role}</code>
+                </div>
+              </div>
+              <div style={{ marginBottom: 8 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: '#3F5A40', marginBottom: 5 }}>Steps:</div>
+                <ol style={{ margin: 0, paddingLeft: 18 }}>
+                  {s.steps.map((step, i) => <li key={i} style={{ ...S.p, marginBottom: 3, fontSize: 12.5 }}>{step}</li>)}
+                </ol>
+              </div>
+              <div style={{ background: '#F0FDF4', borderRadius: 6, padding: '8px 10px', fontSize: 12, color: '#065F46' }}>
+                <strong>What to look for:</strong> {s.look}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Engineering Standards / Badges */}
+        <h2 style={S.h2}>Engineering Standards &amp; Adherence</h2>
+        <p style={S.p}>Production engineering practices applied across all four checkpoints from day one.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' as const, gap: 10, marginBottom: 32 }}>
+          {[
+            { title: 'TypeScript Strict Mode', desc: 'tsconfig.json has "strict": true throughout. query<T>() generics enforce type safety across both DB backends. No any in business logic.' },
+            { title: 'RBAC on Every API Route', desc: 'All 20+ API routes check can(role, permission) or requirePermission() server-side before accessing data. No client-side trust.' },
+            { title: 'Dual-Mode Database', desc: 'Single codebase: SQLite (local) and Neon PostgreSQL (Vercel) via DbAdapter interface. All SQL uses $1 params; adapter handles dialect differences at runtime.' },
+            { title: 'No Hardcoded Secrets', desc: 'AUTH_SECRET, DATABASE_URL, DEV_ULTRA_PASSWORD are env vars only. LOCAL_DEMO_CREDENTIALS.txt is gitignored. No tokens in source.' },
+            { title: 'force-dynamic API Routes', desc: 'Every API route exports dynamic = "force-dynamic" to prevent Next.js caching stale data on Vercel. Verified across all 20+ routes.' },
+            { title: 'Simulated Data Clearly Labelled', desc: 'All vehicle positions marked [SIMULATED]. Seed supplier deliveries marked DEMO SEED in the UI. No fabricated metrics claimed as real.' },
+            { title: 'Error Boundaries', desc: 'Global error.tsx and 404 not-found.tsx with Quillmont branding. All API routes return { error: string } with appropriate HTTP status codes.' },
+            { title: 'Mobile Responsive', desc: 'All dashboard sections use auto-fill minmax() grids. Horizontal scroll on table-heavy views. Tested across screen widths from 375px.' },
+            { title: 'No Unnecessary Dependencies', desc: 'Zero chart libraries (custom progress bars). No date libraries (native Date). No state management library. Bundle stays lean.' },
+            { title: 'Build Always Passes', desc: 'npm run build (exit 0) verified before every push to main. TypeScript errors caught at build time. Two pre-existing Turbopack warnings acknowledged (db.ts filesystem access).' },
+          ].map(b => (
+            <div key={b.title} style={{ background: '#fff', border: '1px solid #E5E7EB', borderLeft: '3px solid #7FC87A', borderRadius: 8, padding: '12px 14px' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#1A2B1A', marginBottom: 4 }}>✅ {b.title}</div>
+              <div style={{ fontSize: 12, color: '#6B7280', lineHeight: 1.5 }}>{b.desc}</div>
+            </div>
+          ))}
         </div>
 
         {/* Team */}
