@@ -25,6 +25,9 @@ graph TB
         INV["api/inventory — forecast, restock, movements"]
         NOTIF["api/notifications"]
         ADM["api/admin/users"]
+        SUP["api/suppliers — scorecards, deliveries, insights"]
+        WHS["api/warehouse/status — zone health + alerts"]
+        ROP["api/routes/optimize — nearest-neighbour TSP"]
         DBA["DB Adapter — src/lib/db.ts"]
     end
 
@@ -41,12 +44,18 @@ graph TB
     MW --> INV
     MW --> NOTIF
     MW --> ADM
+    MW --> SUP
+    MW --> WHS
+    MW --> ROP
     MAP -->|"tile requests"| OSM
     AUTH --> DBA
     SHIP --> DBA
     INV --> DBA
     NOTIF --> DBA
     ADM --> DBA
+    SUP --> DBA
+    WHS --> DBA
+    ROP --> DBA
     DBA -->|"file path"| SQ
     DBA -->|"postgresql://"| NE
 ```
@@ -317,8 +326,8 @@ graph TD
     LAY[app/layout.tsx<br>DevLensWrapper context] --> PAGE[app/page.tsx]
     PAGE --> DASH[Dashboard.tsx<br>8-section shell]
 
-    DASH --> HDR[Header<br>CP1/CP2 tour triggers]
-    DASH --> NAV[Office Nav<br>8 Dunder Mifflin sections]
+    DASH --> HDR[Header<br>CP1/CP2/CP3/CP4 + Demo Tour triggers]
+    DASH --> NAV[Office Nav<br>11 sections incl. CP3 + CP4]
 
     HDR --> NOTIF[NotificationBell<br>30s polling]
     HDR --> LOGOUT[LogoutButton]
@@ -336,9 +345,16 @@ graph TD
     DISP --> SHT[ShipmentTable]
     SHT --> MODAL[ShipmentModal]
     STOCK --> SINV[StockroomSection<br>Overview · Products<br>Forecast · Restock · Movements]
+    DASH --> PROC[Procurement<br>SupplierSection · CP3]
+    DASH --> SWH[Smart Warehouse<br>SmartWarehouseSection · CP4]
+    DASH --> RTE[Route Planner<br>RouteOptimizerSection · CP4]
+
+    PROC --> SSCORE[Supplier Scorecards<br>tier A–D · Bayesian shrinkage]
+    SWH --> ZONES[3-Zone Health Gauge<br>+ Automated Alerts]
+    RTE --> TSP[Nearest-Neighbour TSP<br>Haversine · Priority weights]
 
     LAY --> DL[DevLens Inspector]
-    LAY --> TOUR[TourOverlay<br>CP1/CP2 guided tours]
+    LAY --> TOUR[TourOverlay<br>CP1/CP2/CP3/CP4 + Demo tours]
 ```
 
 ---
@@ -377,3 +393,39 @@ graph TD
 | Map | Leaflet.js + react-leaflet | Open source, no API key, OpenStreetMap tiles |
 | Styling | Tailwind CSS + CSS custom properties | Utility classes for layout; `--qp-*` tokens for brand colours |
 | Deployment | Vercel | Zero-config Next.js, edge middleware, free Neon integration |
+
+---
+
+## CP4 — Integrated Data Flow
+
+All four checkpoints share the same SQLite/Neon database and feed into CP4's Smart Warehouse and Route Optimizer:
+
+```mermaid
+graph TD
+  subgraph CP1["CP1 — Shipment Tracking"]
+    S[shipments table] --> |lat/lng + status| RO[Route Optimizer]
+    S --> |status metrics| KPI[KPI Dashboard]
+  end
+
+  subgraph CP2["CP2 — Inventory Forecast"]
+    INV[inventory table] --> |stock levels| WH[Smart Warehouse]
+    INV --> |forecast data| RESTOCK[Restock Recs]
+  end
+
+  subgraph CP3["CP3 — Supplier Scorecards"]
+    DEL[supplier_deliveries] --> |reliability scores| SCORE[Scorecard Engine]
+    SCORE --> |best supplier| WH
+    SCORE --> |tier/confidence| RESTOCK
+  end
+
+  subgraph CP4["CP4 — Smart Warehouse + Route Optimizer"]
+    WH --> |zone health| ALERT[Alert Feed]
+    WH --> |health score| GAUGE[Health Gauge]
+    RO --> |TSP sequence| ROUTE[Optimized Route]
+    ROUTE --> |distance savings| VIZ[Route Visualization]
+  end
+
+  DB[(SQLite / Neon)] --> S
+  DB --> INV
+  DB --> DEL
+```

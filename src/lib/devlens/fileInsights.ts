@@ -4,7 +4,7 @@ export interface FileInsight {
   apis?: string[];
   decisions?: string[];
   contributor: string;
-  checkpoint: 'cp1' | 'cp2' | 'both' | 'infra';
+  checkpoint: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'both' | 'infra';
   lines?: string;
 }
 
@@ -396,6 +396,78 @@ const INSIGHTS: Record<string, FileInsight> = {
     contributor: 'Anuj Dwivedi',
     checkpoint: 'cp2',
     lines: '68',
+  },
+  'src/app/api/warehouse/status/route.ts': {
+    purpose: 'GET /api/warehouse/status — computes zone health scores from live inventory, generates automated alerts with best-supplier recommendations, requires view_inventory permission.',
+    tech: ['force-dynamic', 'requirePermission', 'zone classification', 'health scoring formula'],
+    apis: ['GET /api/warehouse/status'],
+    decisions: [
+      'Zone classification by product category: paper/standard → Paper zone, cardstock/specialty/premium → Specialty zone, envelope/packaging → Packaging zone',
+      'Health score = (ok_items × 100 + warning_items × 50 + critical_items × 0) / total_items',
+      'Alert severity: critical when stock ≤ safety_stock, warning when stock ≤ reorder_point, info when days_until_stockout < 30',
+      'Best supplier lookup cross-references CP3 scorecard data — each alert carries a supplier recommendation',
+    ],
+    contributor: 'Anuj Dwivedi',
+    checkpoint: 'cp4',
+  },
+  'src/app/api/routes/optimize/route.ts': {
+    purpose: 'POST /api/routes/optimize — nearest-neighbour TSP on selected shipment lat/lng, returns ordered stops with distances and % savings, requires view_shipments permission.',
+    tech: ['force-dynamic', 'requirePermission', 'nearestNeighborTSP', 'haversineKm'],
+    apis: ['POST /api/routes/optimize'],
+    decisions: [
+      'Nearest-Neighbour greedy algorithm — O(n²), sufficient for ≤20 delivery stops',
+      'Priority weighting multiplier: urgent=0.5×, high=0.75×, normal=1.0×, low=1.3× effective distance — urgent stops appear earlier',
+      'Haversine formula on real shipment lat/lng coordinates from the shipments table',
+      'Origin hardcoded to Quillmont Bangalore warehouse (12.9341, 77.6101)',
+    ],
+    contributor: 'Anuj Dwivedi',
+    checkpoint: 'cp4',
+  },
+  'src/components/warehouse/SmartWarehouseSection.tsx': {
+    purpose: 'CP4 Smart Warehouse dashboard — health score gauge, automated alert feed, 3-zone inventory cards, supplier-integrated restock recommendations table.',
+    tech: ['useEffect fetch', 'zone cards', 'alert severity colours', 'supplier badge'],
+    decisions: [
+      'Fetches /api/warehouse/status on mount — no auto-refresh so judges can read the static state',
+      'Three zones: Paper & Standard Stock, Specialty & Heavy Stock, Packaging & Supplies',
+      'Alert severity colour coding: critical=red, warning=amber, info=blue',
+      'Supplier badge on each alert links alert cause to procurement recommendation from CP3',
+    ],
+    contributor: 'Anuj Dwivedi',
+    checkpoint: 'cp4',
+  },
+  'src/components/routes/RouteOptimizerSection.tsx': {
+    purpose: 'CP4 Route Optimizer dashboard — shipment selector checkboxes, POST to optimize API, renders optimized stop list with per-segment distances and SVG projection, before/after savings comparison.',
+    tech: ['SVG projection', 'bounding box normalisation', 'checkbox selection', 'savings %'],
+    decisions: [
+      'Fetches active shipments (dispatched/in_transit) as candidate stops',
+      'SVG projection uses min/max lat/lng bounding box normalised to 400×250 canvas',
+      'Percentage savings = (original_distance - optimized_distance) / original_distance × 100',
+      'All routes labelled [ROUTE SIMULATED] — demonstration algorithm using real coordinates, not live GPS navigation',
+    ],
+    contributor: 'Anuj Dwivedi',
+    checkpoint: 'cp4',
+  },
+  'src/lib/routeOptimizer.ts': {
+    purpose: 'Pure computation library: haversineKm distance formula, nearestNeighborTSP greedy algorithm, totalRouteDistance helper — no I/O, fully unit-testable.',
+    tech: ['Haversine formula', 'Nearest-Neighbour TSP', 'priority weighting', 'RouteStop[]'],
+    decisions: [
+      'Haversine formula handles Earth curvature — accurate to ±0.1% at Bangalore-scale distances',
+      'Priority weighting multiplied into effective distance during TSP greedy selection — urgent stops appear earlier in route',
+      'Returns ordered RouteStop[] not just indices, so API can serialise directly',
+    ],
+    contributor: 'Anuj Dwivedi',
+    checkpoint: 'cp4',
+  },
+  'src/types/warehouse.ts': {
+    purpose: 'TypeScript types for CP4: WarehouseStatus, WarehouseZone, ZoneProduct, WarehouseAlert, BestSupplierRec, OptimizedRoute, RouteStop — shared between API routes and dashboard components.',
+    tech: ['TypeScript interfaces', 'shared types', 'API contract'],
+    decisions: [
+      'Separate types for warehouse (GET response) and route (POST response) to keep API contracts explicit',
+      'BestSupplierRec embedded inside WarehouseAlert so each alert carries its own supplier recommendation',
+      'RouteStop includes priority and status so the UI can colour-code stops by urgency',
+    ],
+    contributor: 'Anuj Dwivedi',
+    checkpoint: 'cp4',
   },
 };
 
