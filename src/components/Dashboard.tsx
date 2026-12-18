@@ -19,6 +19,8 @@ import SmartWarehouseSection from './warehouse/SmartWarehouseSection';
 import RouteOptimizerSection from './routes/RouteOptimizerSection';
 import Link from 'next/link';
 import { useDevLens } from '@/lib/devlens/context';
+import HackathonInsightPanel from './HackathonInsightPanel';
+import DemoScenarioChooser from './DemoScenarioChooser';
 
 type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking' | 'stockroom' | 'procurement' | 'smart_warehouse' | 'route_plan';
 
@@ -88,6 +90,8 @@ export default function Dashboard() {
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--qp-paper)' }}>
+      <HackathonInsightPanel section={section} />
+      <DemoScenarioChooser />
       {/* Header — two rows: brand bar + nav tab bar */}
       <header style={{ backgroundColor: 'var(--qp-green-dark)', color: 'white', position: 'sticky', top: 0, zIndex: 50 }}>
         {/* Row 1: Brand + utility actions */}
