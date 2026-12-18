@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export interface AlgoInsight {
   section: string;
@@ -149,6 +149,18 @@ const INSIGHTS: Partial<Record<string, AlgoInsight>> = {
   },
 };
 
+const NAV_SECTIONS = [
+  { key: 'reception',      label: 'KPI Dashboard',       cp: 'CP1' },
+  { key: 'dispatch',       label: 'Shipment Dispatch',    cp: 'CP1' },
+  { key: 'bullpen',        label: 'Vehicle Tracking',     cp: 'CP1' },
+  { key: 'conference',     label: 'Analytics',            cp: 'CP1' },
+  { key: 'manager',        label: 'Shipment Detail',      cp: 'CP1' },
+  { key: 'stockroom',      label: 'Inventory Forecast',   cp: 'CP2' },
+  { key: 'procurement',    label: 'Supplier Scorecards',  cp: 'CP3' },
+  { key: 'smart_warehouse',label: 'Smart Warehouse',      cp: 'CP4' },
+  { key: 'route_plan',     label: 'Route Optimizer',      cp: 'CP4' },
+];
+
 const CP_COLORS: Record<string, { bg: string; border: string; text: string; badge: string }> = {
   cp1: { bg: '#F0FDF4', border: '#86EFAC', text: '#14532D', badge: '#16A34A' },
   cp2: { bg: '#EFF6FF', border: '#93C5FD', text: '#1E3A5F', badge: '#2563EB' },
@@ -159,8 +171,12 @@ const CP_COLORS: Record<string, { bg: string; border: string; text: string; badg
 
 export default function HackathonInsightPanel({ section }: { section: string }) {
   const [open, setOpen] = useState(false);
-  const insight = INSIGHTS[section] ?? null;
+  const [activeKey, setActiveKey] = useState(section);
 
+  // Auto-follow dashboard navigation
+  useEffect(() => { setActiveKey(section); }, [section]);
+
+  const insight = INSIGHTS[activeKey] ?? null;
   const colors = insight ? CP_COLORS[insight.checkpoint] : CP_COLORS.general;
 
   return (
@@ -213,9 +229,39 @@ export default function HackathonInsightPanel({ section }: { section: string }) 
           )}
         </div>
 
+        {/* Section nav — browse all checkpoints without leaving current page */}
+        <div style={{ borderBottom: '1px solid #E5E7EB', padding: '8px 10px', flexShrink: 0, background: '#FAFAFA' }}>
+          <div style={{ fontSize: 9, fontWeight: 800, color: '#9CA3AF', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 5 }}>Browse all sections</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {NAV_SECTIONS.map(n => {
+              const nInsight = INSIGHTS[n.key];
+              const nColors = nInsight ? CP_COLORS[nInsight.checkpoint] : CP_COLORS.general;
+              const isActive = activeKey === n.key;
+              const isCurrent = section === n.key;
+              return (
+                <button
+                  key={n.key}
+                  onClick={() => setActiveKey(n.key)}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 7,
+                    padding: '5px 7px', borderRadius: 5, border: 'none',
+                    background: isActive ? nColors.bg : 'transparent',
+                    cursor: 'pointer', textAlign: 'left', width: '100%',
+                    outline: isActive ? `1px solid ${nColors.border}` : 'none',
+                  }}
+                >
+                  <span style={{ background: nColors.badge, color: '#fff', fontSize: 8, fontWeight: 800, padding: '1px 5px', borderRadius: 2, flexShrink: 0 }}>{n.cp}</span>
+                  <span style={{ fontSize: 11, color: isActive ? nColors.text : '#374151', fontWeight: isActive ? 700 : 400, flex: 1 }}>{n.label}</span>
+                  {isCurrent && <span style={{ fontSize: 8, color: nColors.badge, fontWeight: 700 }}>●</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {!insight && (
           <div style={{ padding: '20px 16px', fontSize: 12, color: '#6B7280', textAlign: 'center', lineHeight: 1.6 }}>
-            Navigate to a dashboard section to see algorithm details, complexity analysis, and academic references.
+            Select a section above to view algorithm details.
           </div>
         )}
 
