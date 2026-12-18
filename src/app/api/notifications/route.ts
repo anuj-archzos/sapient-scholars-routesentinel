@@ -22,22 +22,22 @@ export async function GET() {
     const db = await getDb();
 
     const delayed = await db.query(`
-      SELECT id, tracking_number, customer_name, updated_at
+      SELECT id, tracking_number, product, updated_at
       FROM shipments WHERE status = 'delayed'
       ORDER BY updated_at DESC LIMIT 10
     `);
 
     const outForDelivery = await db.query(`
-      SELECT id, tracking_number, customer_name, updated_at
+      SELECT id, tracking_number, product, updated_at
       FROM shipments WHERE status = 'out_for_delivery'
       ORDER BY updated_at DESC LIMIT 5
     `);
 
     const recentlyDelivered = await db.query(`
-      SELECT id, tracking_number, customer_name, actual_delivery
+      SELECT id, tracking_number, product, expected_delivery, updated_at
       FROM shipments
-      WHERE status = 'delivered' AND actual_delivery IS NOT NULL
-      ORDER BY actual_delivery DESC LIMIT 5
+      WHERE status = 'delivered'
+      ORDER BY updated_at DESC LIMIT 5
     `);
 
     type Row = Record<string, unknown>;
@@ -46,7 +46,7 @@ export async function GET() {
       ...delayed.map((s: Row) => ({
         id: `delayed-${s.id}`,
         type: 'delayed' as const,
-        message: `Shipment ${s.tracking_number} for ${s.customer_name} is delayed`,
+        message: `Shipment ${s.tracking_number} (${s.product}) is delayed`,
         shipmentId: s.id as string,
         trackingNumber: s.tracking_number as string,
         timestamp: s.updated_at as string,
@@ -55,7 +55,7 @@ export async function GET() {
       ...outForDelivery.map((s: Row) => ({
         id: `ofd-${s.id}`,
         type: 'out_for_delivery' as const,
-        message: `${s.tracking_number} is out for delivery to ${s.customer_name}`,
+        message: `${s.tracking_number} (${s.product}) is out for delivery`,
         shipmentId: s.id as string,
         trackingNumber: s.tracking_number as string,
         timestamp: s.updated_at as string,
@@ -64,10 +64,10 @@ export async function GET() {
       ...recentlyDelivered.map((s: Row) => ({
         id: `delivered-${s.id}`,
         type: 'delivered' as const,
-        message: `${s.tracking_number} successfully delivered to ${s.customer_name}`,
+        message: `${s.tracking_number} (${s.product}) successfully delivered`,
         shipmentId: s.id as string,
         trackingNumber: s.tracking_number as string,
-        timestamp: (s.actual_delivery ?? s.updated_at) as string,
+        timestamp: (s.updated_at) as string,
         read: false,
       })),
     ]

@@ -14,10 +14,11 @@ import AnalyticsPanel from './AnalyticsPanel';
 import NotificationBell from './NotificationBell';
 import LogoutButton from './LogoutButton';
 import StockroomSection from './inventory/StockroomSection';
+import SupplierSection from './suppliers/SupplierSection';
 import Link from 'next/link';
 import { useDevLens } from '@/lib/devlens/context';
 
-type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking' | 'stockroom';
+type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking' | 'stockroom' | 'procurement';
 
 const NAV: { id: Section; label: string; icon: string; desc: string; emoji: string }[] = [
   { id: 'reception', label: 'Reception', icon: '/assets/icons/reception.svg', desc: 'Home & daily overview', emoji: '🏠' },
@@ -28,6 +29,7 @@ const NAV: { id: Section; label: string; icon: string; desc: string; emoji: stri
   { id: 'stockroom', label: 'Stockroom', icon: '/assets/icons/warehouse.svg', desc: 'Inventory Predictor', emoji: '📦' },
   { id: 'dispatch', label: 'Dispatch', icon: '/assets/icons/dispatch.svg', desc: 'Shipment operations', emoji: '🚚' },
   { id: 'tracking', label: 'Live Tracking', icon: '/assets/icons/map-pin.svg', desc: 'Map & vehicles', emoji: '📍' },
+  { id: 'procurement', label: 'Procurement', icon: '/assets/icons/clipboard.svg', desc: 'Supplier scorecards', emoji: '🏆' },
 ];
 
 export default function Dashboard() {
@@ -230,6 +232,7 @@ export default function Dashboard() {
         )}
         {section === 'tracking' && <LiveMap shipments={shipments} vehicles={vehicles} onSelectShipment={setSelectedShipment} />}
         {section === 'stockroom' && <StockroomSection />}
+        {section === 'procurement' && <SupplierSection />}
       </main>
 
       {selectedShipment && (
