@@ -122,6 +122,17 @@ export default function Dashboard() {
             >
               CP2 Tour
             </button>
+            <button
+              onClick={() => startTour('cp3')}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 6,
+                fontSize: 11, color: '#fff', cursor: 'pointer', fontWeight: 700,
+                background: 'rgba(245,200,66,0.25)', border: '1px solid rgba(245,200,66,0.5)',
+              }}
+              title="Guided tour of Checkpoint 3"
+            >
+              CP3 Tour
+            </button>
           </div>
 
           {/* Utility links — desktop */}

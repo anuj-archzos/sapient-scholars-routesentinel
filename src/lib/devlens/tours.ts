@@ -10,7 +10,7 @@ export interface TourStep {
 }
 
 export interface Tour {
-  id: 'cp1' | 'cp2';
+  id: 'cp1' | 'cp2' | 'cp3';
   name: string;
   badge: string;
   color: string;
@@ -18,7 +18,7 @@ export interface Tour {
   steps: TourStep[];
 }
 
-export const TOURS: Record<'cp1' | 'cp2', Tour> = {
+export const TOURS: Record<'cp1' | 'cp2' | 'cp3', Tour> = {
   cp1: {
     id: 'cp1',
     name: 'Checkpoint 1',
@@ -199,6 +199,99 @@ export const TOURS: Record<'cp1' | 'cp2', Tour> = {
         title: 'Checkpoint 2 Complete',
         body: 'Auth layer protecting all routes. 8-SKU inventory system with shortage forecasting. 5-tab Stockroom UI. Restock recommendations with approve/dismiss. War Room team timeline. DevLens inspection mode.',
         subtext: 'The team delivered all of this in a single hackathon sprint. BEARS. BEETS. BATTLESTAR GALACTICA.',
+        position: 'center',
+      },
+    ],
+  },
+
+  cp3: {
+    id: 'cp3',
+    name: 'Checkpoint 3',
+    badge: 'CP3',
+    color: '#78580A',
+    accent: '#F5C842',
+    steps: [
+      {
+        id: 'cp3-intro',
+        title: 'Checkpoint 3 — Supplier Procurement Intelligence',
+        body: 'The third major extension: a full Supplier Scorecard system for Quillmont Paper Co. procurement. Every supplier is scored, tiered, and benchmarked across four reliability dimensions — built by Arpitha V (SAPIENT SCHOLARS).',
+        subtext: '4-component weighted scoring · Bayesian shrinkage for small samples · Tier A–D + N · Confidence bands · Procurement insights engine',
+        position: 'center',
+      },
+      {
+        id: 'cp3-nav',
+        title: 'The Procurement Tab',
+        body: 'A new "Procurement" section has been added to the Dashboard nav. Navigate there to see the full Supplier Scorecard dashboard — sortable grid, tier filter, KPI summary row, and detailed drawer.',
+        subtext: 'The section is RBAC-gated behind the view_suppliers permission — only roles with procurement access can see it.',
+        targetSelector: '[data-tour="nav-tabs"]',
+        position: 'bottom',
+        navigateTo: 'procurement',
+        action: 'Click the Procurement tab in the nav above.',
+      },
+      {
+        id: 'cp3-scorecard',
+        title: 'Supplier Scorecard Grid',
+        body: 'Each supplier card shows: overall score (0–100), reliability tier (A Trusted → D At Risk → N Not Rated), confidence band (high/medium/low based on delivery sample size), on-time rate, fill rate, and quality rate as labelled progress bars.',
+        subtext: 'Sort by overall score, name, on-time %, fill rate, or total orders. Filter by tier A/B/C/D/N. Click any card for the full detail drawer.',
+        navigateTo: 'procurement',
+        position: 'center',
+      },
+      {
+        id: 'cp3-scoring',
+        title: 'The Scoring Algorithm',
+        body: 'Score = (on_time × 35%) + (fill_rate × 25%) + (quality × 20%) + (lead_time_consistency × 20%). Each component is normalised 0–100. Tiers are assigned at score thresholds: A ≥ 85, B ≥ 70, C ≥ 55, D < 55.',
+        subtext: 'src/lib/supplierScoring.ts contains all pure-function scoring logic — no side effects, fully testable independently of the database.',
+        position: 'center',
+      },
+      {
+        id: 'cp3-shrinkage',
+        title: 'Bayesian Shrinkage for Small Samples',
+        body: 'With fewer than K=3 delivered orders, raw rates swing wildly. The scoring engine uses a Bayesian prior (60% default) so a supplier with 1 delivery doesn\'t get a perfect 100 or catastrophic 0. As deliveries accumulate, the score converges to the true rate.',
+        subtext: 'shrunk_rate = (K × prior + raw_count) / (K + total). This gives new suppliers a "not rated" N tier rather than a misleadingly extreme score.',
+        position: 'center',
+      },
+      {
+        id: 'cp3-drawer',
+        title: 'Supplier Detail Drawer',
+        body: 'Click any supplier card to open a full-screen side drawer. It shows: score breakdown by component, monthly history bar chart (on-time and fill rate), all delivery records with status, quantities ordered vs received vs rejected, and the supplier\'s product catalogue.',
+        subtext: 'Fetches from /api/suppliers/:id which joins suppliers, supplier_products, supplier_deliveries, and computes history in a single query.',
+        navigateTo: 'procurement',
+        position: 'center',
+        action: 'Click any supplier card to open the detail drawer.',
+      },
+      {
+        id: 'cp3-data',
+        title: 'Demo Seed vs Recorded Data',
+        body: 'All supplier deliveries are tagged with a source column: "seed" (fictional demo data generated at DB init time) or "recorded" (entered by a user in the app). Seed data is clearly labelled DEMO SEED throughout the UI — no fabricated test results claimed as real.',
+        subtext: 'src/lib/supplierSeed.ts seeds 8 suppliers × ~12 deliveries each. The provenance notice at the top of the scorecard page reports the split.',
+        position: 'center',
+      },
+      {
+        id: 'cp3-rbac',
+        title: 'Three New RBAC Permissions',
+        body: 'CP3 adds three permissions to src/lib/permissions.ts: view_suppliers (read scorecard data), manage_suppliers (create/edit suppliers and products), and record_supplier_delivery (log a received delivery). Each API route checks the appropriate permission via requirePermission().',
+        subtext: 'The requirePermission() helper in src/lib/apiAuth.ts centralises the auth + permission check into one awaitable call, keeping route handlers clean.',
+        position: 'center',
+      },
+      {
+        id: 'cp3-db',
+        title: 'Three New Database Tables',
+        body: 'The DB schema gained: suppliers (supplier profile + contract terms), supplier_products (which SKUs each supplier can supply, with prices and lead times), and supplier_deliveries (every PO line with quantities ordered/received/rejected and delivery dates).',
+        subtext: 'Both the SQLite init block and the Neon PostgreSQL migration in src/lib/db.ts were extended with the new tables — the dual-adapter pattern continues with no special cases.',
+        position: 'center',
+      },
+      {
+        id: 'cp3-insights',
+        title: 'Procurement Insights API',
+        body: '/api/suppliers/insights cross-references inventory reorder points with supplier lead times and scores. For each SKU it recommends which supplier to reorder from and when — adjusted for each supplier\'s actual historical lead time, not just the quoted figure.',
+        subtext: 'The insights engine in src/lib/supplierData.ts loadProcurementInsights() computes supplier-adjusted reorder points so the team can order from the right supplier at the right time.',
+        position: 'center',
+      },
+      {
+        id: 'cp3-done',
+        title: 'Checkpoint 3 Complete',
+        body: 'Full supplier scorecard system: 4-component weighted scoring, Bayesian shrinkage, tier classification, monthly history, delivery recording, procurement insights, 3 new RBAC permissions, 3 new DB tables, and a full dashboard UI.',
+        subtext: 'That\'s all three checkpoints. BEARS. BEETS. BATTLESTAR GALACTICA.',
         position: 'center',
       },
     ],
