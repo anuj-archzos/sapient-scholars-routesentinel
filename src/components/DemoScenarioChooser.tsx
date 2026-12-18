@@ -54,8 +54,8 @@ export default function DemoScenarioChooser() {
   const [open, setOpen] = useState(false);
   const { startTour } = useDevLens();
 
-  const launch = (_tourStep: string) => {
-    startTour('platform');
+  const launch = (stepId: string) => {
+    startTour('platform', stepId);
     setOpen(false);
   };
 

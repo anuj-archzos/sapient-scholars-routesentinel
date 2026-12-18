@@ -10,7 +10,7 @@ interface DevLensContextType {
   setActiveEntry: (id: string | null) => void;
   tourMode: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform' | null;
   tourStep: number;
-  startTour: (mode: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform') => void;
+  startTour: (mode: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform', startStepId?: string) => void;
   nextTourStep: () => void;
   prevTourStep: () => void;
   endTour: () => void;
@@ -23,7 +23,7 @@ const DevLensContext = createContext<DevLensContextType>({
   setActiveEntry: () => {},
   tourMode: null,
   tourStep: 0,
-  startTour: () => {},
+  startTour: (_mode, _startStepId?) => {},
   nextTourStep: () => {},
   prevTourStep: () => {},
   endTour: () => {},
@@ -49,9 +49,14 @@ export function DevLensProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const startTour = useCallback((mode: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform') => {
+  const startTour = useCallback((mode: 'cp1' | 'cp2' | 'cp3' | 'cp4' | 'platform', startStepId?: string) => {
     setTourMode(mode);
-    setTourStep(0);
+    if (startStepId) {
+      const idx = TOURS[mode].steps.findIndex(s => s.id === startStepId);
+      setTourStep(idx >= 0 ? idx : 0);
+    } else {
+      setTourStep(0);
+    }
     setActiveEntry(null);
   }, []);
 
