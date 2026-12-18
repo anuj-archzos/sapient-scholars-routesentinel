@@ -10,7 +10,7 @@ export interface TourStep {
 }
 
 export interface Tour {
-  id: 'cp1' | 'cp2' | 'cp3';
+  id: 'cp1' | 'cp2' | 'cp3' | 'cp4';
   name: string;
   badge: string;
   color: string;
@@ -18,7 +18,7 @@ export interface Tour {
   steps: TourStep[];
 }
 
-export const TOURS: Record<'cp1' | 'cp2' | 'cp3', Tour> = {
+export const TOURS: Record<'cp1' | 'cp2' | 'cp3' | 'cp4', Tour> = {
   cp1: {
     id: 'cp1',
     name: 'Checkpoint 1',
@@ -292,6 +292,105 @@ export const TOURS: Record<'cp1' | 'cp2' | 'cp3', Tour> = {
         title: 'Checkpoint 3 Complete',
         body: 'Full supplier scorecard system: 4-component weighted scoring, Bayesian shrinkage, tier classification, monthly history, delivery recording, procurement insights, 3 new RBAC permissions, 3 new DB tables, and a full dashboard UI.',
         subtext: 'That\'s all three checkpoints. BEARS. BEETS. BATTLESTAR GALACTICA.',
+        position: 'center',
+      },
+    ],
+  },
+
+  cp4: {
+    id: 'cp4',
+    name: 'Checkpoint 4',
+    badge: 'CP4',
+    color: '#1A2B4A',
+    accent: '#FF6432',
+    steps: [
+      {
+        id: 'cp4-intro',
+        title: 'Checkpoint 4 — Smart Warehouse & Route Optimizer',
+        body: 'The final checkpoint: automated inventory monitoring with supplier-aware restock intelligence, and a multi-stop delivery route optimizer using a priority-weighted Nearest-Neighbour TSP algorithm. This is the integrated system connecting all four checkpoints.',
+        subtext: 'Smart Warehouse monitoring · Automated alerts · Supplier-integrated restocking · Nearest-Neighbour TSP · Haversine distances · Priority weighting',
+        position: 'center',
+      },
+      {
+        id: 'cp4-smart-warehouse-nav',
+        title: 'Smart Warehouse Tab',
+        body: 'Two new tabs have been added to the navigation: Smart Warehouse (🔬) and Route Planner (🗺️). The Smart Warehouse tab is the automated monitoring dashboard — it continuously watches all 8 inventory SKUs and fires alerts when any item crosses a threshold.',
+        subtext: 'The monitoring runs on every page load with 30-second auto-refresh. No user action required — the system detects and surfaces issues automatically.',
+        targetSelector: '[data-tour="nav-tabs"]',
+        position: 'bottom',
+        navigateTo: 'smart_warehouse',
+        action: 'Navigate to the Smart Warehouse tab.',
+      },
+      {
+        id: 'cp4-health-score',
+        title: 'Warehouse Health Score',
+        body: 'The health score (0–100) is computed from all 8 SKUs: each OK item contributes 100 points, each warning item 50 points, each critical item 0 points. The weighted average gives an instant read on warehouse state: Excellent (≥90), Good (≥75), Fair (≥55), Poor (≥35), Critical (<35).',
+        subtext: 'The health score, alert count, and zone status all update in real time — no manual refresh needed.',
+        navigateTo: 'smart_warehouse',
+        position: 'center',
+      },
+      {
+        id: 'cp4-alerts',
+        title: 'Automated Alert Feed',
+        body: 'The system auto-generates a prioritised alert feed. Critical alerts fire when stock drops below safety stock level. Warning alerts fire when stock has reached the reorder point. Each alert includes the current stock, the threshold breached, and an action recommendation.',
+        subtext: 'Critical > warning > info sort order. The system also fires an info alert if a critical SKU has no supplier configured — prompting the team to add one in the Procurement tab.',
+        navigateTo: 'smart_warehouse',
+        position: 'center',
+      },
+      {
+        id: 'cp4-zones',
+        title: 'Warehouse Zone Breakdown',
+        body: 'Inventory is organised into three logical zones: Paper & Standard Stock (paper category), Specialty & Heavy Stock (cardstock, glossy, specialty), and Packaging & Supplies (envelopes, packaging). Each zone card shows all its SKUs with mini stock bars and the zone\'s overall health status.',
+        subtext: 'Zone status rolls up: a single critical SKU makes the entire zone critical. This gives managers an immediate geographic/logical view of warehouse health.',
+        navigateTo: 'smart_warehouse',
+        position: 'center',
+      },
+      {
+        id: 'cp4-supplier-integration',
+        title: 'CP3 × CP4 — Supplier-Aware Restocking',
+        body: 'For every at-risk SKU, the Smart Warehouse queries the supplier scorecard data from Checkpoint 3. It finds the best available supplier for that product (by reliability tier, then unit price), and surfaces them directly in the alert and in the Recommended Restock Actions table.',
+        subtext: 'The restock table shows: Product · Current · Safety · Reorder Qty · Best Supplier · Tier · Unit Price · Lead Time · Action button. This closes the loop between inventory monitoring (CP2), supplier reliability (CP3), and restocking decisions (CP4).',
+        navigateTo: 'smart_warehouse',
+        position: 'center',
+      },
+      {
+        id: 'cp4-route-optimizer-nav',
+        title: 'Route Planner Tab',
+        body: 'The Route Planner tab runs delivery route optimisation. It lists all active shipments (dispatched, in transit, out for delivery) and lets the dispatcher select which stops to include. Clicking Optimize Route runs the algorithm and returns a sequenced delivery plan.',
+        subtext: 'Navigate to Route Planner in the nav tabs.',
+        targetSelector: '[data-tour="nav-tabs"]',
+        position: 'bottom',
+        navigateTo: 'route_plan',
+        action: 'Navigate to the Route Planner tab.',
+      },
+      {
+        id: 'cp4-algorithm',
+        title: 'The Optimisation Algorithm',
+        body: 'The optimizer uses a Greedy Nearest-Neighbour TSP: starting from the depot (shipment origin), it always visits the unvisited stop with the shortest effective distance. Priority weighting adjusts the apparent distance: urgent = ×0.5, high = ×0.75, normal = ×1.0, low = ×1.3 — so urgent stops get picked first.',
+        subtext: 'Distance is Haversine great-circle distance between GPS coordinates. The seed shipments use real Bangalore, India coordinates, so the algorithm is running on actual lat/lng data — not arbitrary test values.',
+        navigateTo: 'route_plan',
+        position: 'center',
+      },
+      {
+        id: 'cp4-route-results',
+        title: 'Route Results — Distance Savings',
+        body: 'The results panel shows: optimised total distance, original distance (naive DB order), distance saved and % saving, estimated total time (at 40 km/h city average), and an ordered stop list with per-leg and cumulative distances.',
+        subtext: 'An SVG route map plots each stop as a coloured dot (colour = priority) and draws the route path. The route visualization uses a Haversine-consistent projection of the actual GPS coordinates.',
+        navigateTo: 'route_plan',
+        position: 'center',
+      },
+      {
+        id: 'cp4-integration',
+        title: 'The Integrated End-to-End Flow',
+        body: 'The complete 4-checkpoint system: (1) Inventory monitoring detects a shortage → (2) CP2 forecast identifies the risk timeline → (3) CP3 supplier scorecard identifies the best supplier → (4) CP4 Smart Warehouse surfaces the recommendation → dispatcher orders restock → (5) When the delivery arrives, CP1 shipment tracking follows its progress → warehouse stock is updated → (6) CP4 route optimizer plans the final-mile delivery.',
+        subtext: 'Every workflow step uses a different checkpoint. No checkpoint stands alone — they feed each other.',
+        position: 'center',
+      },
+      {
+        id: 'cp4-done',
+        title: 'Checkpoint 4 Complete — The Full System',
+        body: 'All four checkpoints integrated: CP1 shipment tracking · CP2 inventory intelligence · CP3 supplier scorecards · CP4 smart warehouse + route optimizer. One coherent logistics operations environment for Quillmont Paper Co.',
+        subtext: 'BEARS. BEETS. BATTLESTAR GALACTICA. SAPIENT SCHOLARS — EXCEPTIONS 2026.',
         position: 'center',
       },
     ],

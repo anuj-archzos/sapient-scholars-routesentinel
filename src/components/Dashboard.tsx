@@ -15,10 +15,12 @@ import NotificationBell from './NotificationBell';
 import LogoutButton from './LogoutButton';
 import StockroomSection from './inventory/StockroomSection';
 import SupplierSection from './suppliers/SupplierSection';
+import SmartWarehouseSection from './warehouse/SmartWarehouseSection';
+import RouteOptimizerSection from './routes/RouteOptimizerSection';
 import Link from 'next/link';
 import { useDevLens } from '@/lib/devlens/context';
 
-type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking' | 'stockroom' | 'procurement';
+type Section = 'reception' | 'bullpen' | 'manager' | 'conference' | 'warehouse' | 'dispatch' | 'tracking' | 'stockroom' | 'procurement' | 'smart_warehouse' | 'route_plan';
 
 const NAV: { id: Section; label: string; icon: string; desc: string; emoji: string }[] = [
   { id: 'reception', label: 'Reception', icon: '/assets/icons/reception.svg', desc: 'Home & daily overview', emoji: '🏠' },
@@ -30,6 +32,8 @@ const NAV: { id: Section; label: string; icon: string; desc: string; emoji: stri
   { id: 'dispatch', label: 'Dispatch', icon: '/assets/icons/dispatch.svg', desc: 'Shipment operations', emoji: '🚚' },
   { id: 'tracking', label: 'Live Tracking', icon: '/assets/icons/map-pin.svg', desc: 'Map & vehicles', emoji: '📍' },
   { id: 'procurement', label: 'Procurement', icon: '/assets/icons/clipboard.svg', desc: 'Supplier scorecards', emoji: '🏆' },
+  { id: 'smart_warehouse', label: 'Smart Warehouse', icon: '/assets/icons/warehouse.svg', desc: 'Automated monitoring CP4', emoji: '🔬' },
+  { id: 'route_plan', label: 'Route Planner', icon: '/assets/icons/route.svg', desc: 'Delivery route optimizer CP4', emoji: '🗺️' },
 ];
 
 export default function Dashboard() {
@@ -132,6 +136,17 @@ export default function Dashboard() {
               title="Guided tour of Checkpoint 3"
             >
               CP3 Tour
+            </button>
+            <button
+              onClick={() => startTour('cp4')}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 6,
+                fontSize: 11, color: '#fff', cursor: 'pointer', fontWeight: 700,
+                background: 'rgba(255,100,50,0.25)', border: '1px solid rgba(255,100,50,0.5)',
+              }}
+              title="Guided tour of Checkpoint 4"
+            >
+              CP4 Tour
             </button>
           </div>
 
@@ -244,6 +259,8 @@ export default function Dashboard() {
         {section === 'tracking' && <LiveMap shipments={shipments} vehicles={vehicles} onSelectShipment={setSelectedShipment} />}
         {section === 'stockroom' && <StockroomSection />}
         {section === 'procurement' && <SupplierSection />}
+        {section === 'smart_warehouse' && <SmartWarehouseSection onNavigateToProcurement={() => setSection('procurement')} />}
+        {section === 'route_plan' && <RouteOptimizerSection />}
       </main>
 
       {selectedShipment && (

@@ -17,6 +17,9 @@ export const PERMISSIONS = {
   record_supplier_delivery: ['super_admin','admin','inventory_manager'],
   manage_users:           ['super_admin'],
   view_users:             ['super_admin','admin'],
+  // Checkpoint 4 — Smart Warehouse & Route Optimizer
+  view_warehouse_monitoring: ['super_admin','admin','dispatch_manager','inventory_manager','viewer','demo'],
+  run_route_optimization:    ['super_admin','admin','dispatch_manager'],
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
