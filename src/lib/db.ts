@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import { SEED_SUPPLIERS, SEED_SUPPLIER_PRODUCTS, buildSeedDeliveries } from './supplierSeed';
 
 export type Row = Record<string, unknown>;
 
@@ -161,8 +162,76 @@ function initSqliteSchema(db: any) {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       last_login TEXT
     );
+    CREATE TABLE IF NOT EXISTS suppliers (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      code TEXT UNIQUE NOT NULL,
+      contact_name TEXT NOT NULL DEFAULT '',
+      contact_email TEXT NOT NULL DEFAULT '',
+      phone TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      categories TEXT NOT NULL DEFAULT '',
+      payment_terms TEXT NOT NULL DEFAULT 'Net 30',
+      contract_lead_time_days INTEGER NOT NULL DEFAULT 7,
+      notes TEXT,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      source TEXT NOT NULL DEFAULT 'recorded' CHECK(source IN ('seed','recorded')),
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS supplier_products (
+      supplier_id TEXT NOT NULL REFERENCES suppliers(id),
+      product_id TEXT NOT NULL REFERENCES inventory_products(id),
+      unit_price REAL NOT NULL DEFAULT 0,
+      quoted_lead_time_days INTEGER NOT NULL DEFAULT 7,
+      is_primary INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (supplier_id, product_id)
+    );
+    CREATE TABLE IF NOT EXISTS supplier_deliveries (
+      id TEXT PRIMARY KEY,
+      po_number TEXT UNIQUE NOT NULL,
+      supplier_id TEXT NOT NULL REFERENCES suppliers(id),
+      product_id TEXT NOT NULL REFERENCES inventory_products(id),
+      quantity_ordered INTEGER NOT NULL,
+      quantity_received INTEGER NOT NULL DEFAULT 0,
+      quantity_rejected INTEGER NOT NULL DEFAULT 0,
+      order_date TEXT NOT NULL,
+      promised_date TEXT NOT NULL,
+      delivered_date TEXT,
+      status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','delivered','cancelled')),
+      source TEXT NOT NULL DEFAULT 'recorded' CHECK(source IN ('seed','recorded')),
+      notes TEXT,
+      recorded_by TEXT NOT NULL DEFAULT 'system',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_sup_deliveries_supplier ON supplier_deliveries(supplier_id);
+    CREATE INDEX IF NOT EXISTS idx_sup_deliveries_product ON supplier_deliveries(product_id);
   `);
   seedIfEmpty(db);
+  seedSuppliersIfEmptySqlite(db);
+}
+
+// Checkpoint 3: supplier demo seed (source = 'seed'), independent of the CP1/CP2 seeds
+function seedSuppliersIfEmptySqlite(db: any) {
+  const count = (db.prepare('SELECT COUNT(*) as c FROM suppliers').get() as { c: number }).c;
+  if (count > 0) return;
+  const hasProducts = (db.prepare("SELECT COUNT(*) as c FROM inventory_products WHERE id IN ('prod_001','prod_008')").get() as { c: number }).c === 2;
+  if (!hasProducts) return;
+
+  const tx = db.transaction(() => {
+    const is = db.prepare(`INSERT INTO suppliers (id,name,code,contact_name,contact_email,phone,city,categories,payment_terms,contract_lead_time_days,notes,is_active,source)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+    for (const s of SEED_SUPPLIERS) {
+      is.run(s.id, s.name, s.code, s.contact_name, s.contact_email, s.phone, s.city, s.categories, s.payment_terms, s.contract_lead_time_days, s.notes, s.is_active ? 1 : 0, s.source);
+    }
+    const ip = db.prepare('INSERT INTO supplier_products (supplier_id,product_id,unit_price,quoted_lead_time_days,is_primary) VALUES (?,?,?,?,?)');
+    for (const p of SEED_SUPPLIER_PRODUCTS) ip.run(p.supplier_id, p.product_id, p.unit_price, p.quoted_lead_time_days, p.is_primary ? 1 : 0);
+    const id = db.prepare(`INSERT INTO supplier_deliveries (id,po_number,supplier_id,product_id,quantity_ordered,quantity_received,quantity_rejected,order_date,promised_date,delivered_date,status,source,notes,recorded_by,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+    for (const d of buildSeedDeliveries()) {
+      id.run(d.id, d.po_number, d.supplier_id, d.product_id, d.quantity_ordered, d.quantity_received, d.quantity_rejected, d.order_date, d.promised_date, d.delivered_date, d.status, d.source, d.notes, d.recorded_by, d.created_at);
+    }
+  });
+  tx();
 }
 
 function seedIfEmpty(db: any) {
@@ -376,6 +445,57 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
     )
   `);
 
+  // Checkpoint 3: supplier tables
+  await adapter.execute(`
+    CREATE TABLE IF NOT EXISTS suppliers (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      code TEXT UNIQUE NOT NULL,
+      contact_name TEXT NOT NULL DEFAULT '',
+      contact_email TEXT NOT NULL DEFAULT '',
+      phone TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      categories TEXT NOT NULL DEFAULT '',
+      payment_terms TEXT NOT NULL DEFAULT 'Net 30',
+      contract_lead_time_days INTEGER NOT NULL DEFAULT 7,
+      notes TEXT,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      source TEXT NOT NULL DEFAULT 'recorded' CHECK(source IN ('seed','recorded')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await adapter.execute(`
+    CREATE TABLE IF NOT EXISTS supplier_products (
+      supplier_id TEXT NOT NULL REFERENCES suppliers(id),
+      product_id TEXT NOT NULL REFERENCES inventory_products(id),
+      unit_price DOUBLE PRECISION NOT NULL DEFAULT 0,
+      quoted_lead_time_days INTEGER NOT NULL DEFAULT 7,
+      is_primary INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (supplier_id, product_id)
+    )
+  `);
+  await adapter.execute(`
+    CREATE TABLE IF NOT EXISTS supplier_deliveries (
+      id TEXT PRIMARY KEY,
+      po_number TEXT UNIQUE NOT NULL,
+      supplier_id TEXT NOT NULL REFERENCES suppliers(id),
+      product_id TEXT NOT NULL REFERENCES inventory_products(id),
+      quantity_ordered INTEGER NOT NULL,
+      quantity_received INTEGER NOT NULL DEFAULT 0,
+      quantity_rejected INTEGER NOT NULL DEFAULT 0,
+      order_date TEXT NOT NULL,
+      promised_date TEXT NOT NULL,
+      delivered_date TEXT,
+      status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','delivered','cancelled')),
+      source TEXT NOT NULL DEFAULT 'recorded' CHECK(source IN ('seed','recorded')),
+      notes TEXT,
+      recorded_by TEXT NOT NULL DEFAULT 'system',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await adapter.execute('CREATE INDEX IF NOT EXISTS idx_sup_deliveries_supplier ON supplier_deliveries(supplier_id)');
+  await adapter.execute('CREATE INDEX IF NOT EXISTS idx_sup_deliveries_product ON supplier_deliveries(product_id)');
+
   const rows = await adapter.query<{ c: string }>('SELECT COUNT(*) as c FROM vehicles');
   if (parseInt(rows[0]?.c ?? '0') === 0) {
 
@@ -493,6 +613,32 @@ export async function initNeonSchema(adapter: DbAdapter): Promise<void> {
       await adapter.execute(
         'INSERT INTO users (id, email, password_hash, name, role) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING',
         [u.id, u.email, u.h, u.name, u.role]
+      );
+    }
+  }
+
+  // Checkpoint 3: supplier demo seed (source = 'seed')
+  const supRows = await adapter.query<{ c: string }>('SELECT COUNT(*) as c FROM suppliers');
+  const prodRows = await adapter.query<{ c: string }>("SELECT COUNT(*) as c FROM inventory_products WHERE id IN ('prod_001','prod_008')");
+  if (parseInt(String(supRows[0]?.c ?? '0')) === 0 && parseInt(String(prodRows[0]?.c ?? '0')) === 2) {
+    for (const s of SEED_SUPPLIERS) {
+      await adapter.execute(
+        `INSERT INTO suppliers (id,name,code,contact_name,contact_email,phone,city,categories,payment_terms,contract_lead_time_days,notes,is_active,source)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) ON CONFLICT DO NOTHING`,
+        [s.id, s.name, s.code, s.contact_name, s.contact_email, s.phone, s.city, s.categories, s.payment_terms, s.contract_lead_time_days, s.notes, s.is_active ? 1 : 0, s.source]
+      );
+    }
+    for (const p of SEED_SUPPLIER_PRODUCTS) {
+      await adapter.execute(
+        'INSERT INTO supplier_products (supplier_id,product_id,unit_price,quoted_lead_time_days,is_primary) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',
+        [p.supplier_id, p.product_id, p.unit_price, p.quoted_lead_time_days, p.is_primary ? 1 : 0]
+      );
+    }
+    for (const d of buildSeedDeliveries()) {
+      await adapter.execute(
+        `INSERT INTO supplier_deliveries (id,po_number,supplier_id,product_id,quantity_ordered,quantity_received,quantity_rejected,order_date,promised_date,delivered_date,status,source,notes,recorded_by,created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) ON CONFLICT DO NOTHING`,
+        [d.id, d.po_number, d.supplier_id, d.product_id, d.quantity_ordered, d.quantity_received, d.quantity_rejected, d.order_date, d.promised_date, d.delivered_date, d.status, d.source, d.notes, d.recorded_by, d.created_at]
       );
     }
   }

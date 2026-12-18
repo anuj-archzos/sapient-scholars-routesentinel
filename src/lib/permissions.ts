@@ -11,6 +11,10 @@ export const PERMISSIONS = {
   view_analytics:         ['super_admin','admin','viewer','demo'],
   view_notifications:     ['super_admin','admin','dispatch_manager','inventory_manager'],
   view_vehicles:          ['super_admin','admin','dispatch_manager','inventory_manager','viewer','demo'],
+  // Checkpoint 3 — Supplier Scorecard
+  view_suppliers:         ['super_admin','admin','inventory_manager','dispatch_manager','viewer','demo'],
+  manage_suppliers:       ['super_admin','admin','inventory_manager'],
+  record_supplier_delivery: ['super_admin','admin','inventory_manager'],
   manage_users:           ['super_admin'],
   view_users:             ['super_admin','admin'],
 } as const;
